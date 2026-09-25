@@ -1,20 +1,317 @@
 @import "tailwindcss";
 
-/* Phase A base tokens — full design system in Phase B */
+/* ─── Color tokens ─────────────────────────────────────────── */
 :root {
   --background: #050505;
+  --surface: #090a0b;
+  --surface-raised: #0d0e10;
+
   --foreground: #e8e8e3;
+  --foreground-muted: #8a8a84;
+  --foreground-dim: #4a4a46;
+
+  --signal: #5ec8c5;
+  --signal-dim: #1a4a48;
+
+  --error: #c45a3a;
+
+  --line: rgba(232, 232, 227, 0.12);
+  --line-active: rgba(94, 200, 197, 0.45);
+
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --content-max: 72rem;
+  --chrome-h: 3rem;
+  --chrome-b: 2.5rem;
+
+  --ease-system: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-med: 220ms;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-dim: var(--foreground-dim);
+  --color-signal: var(--signal);
+  --color-signal-dim: var(--signal-dim);
+  --color-error: var(--error);
+  --color-line: var(--line);
+  --color-line-active: var(--line-active);
+
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-system);
+}
+
+/* ─── Base ─────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 body {
+  min-height: 100%;
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, sans-serif;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--signal) 35%, transparent);
+  color: var(--foreground);
+}
+
+:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* ─── Typography scale ─────────────────────────────────────── */
+.type-display-xl {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(3.5rem, 14vw, 9.5rem);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.type-display-lg {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(2.25rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+.type-heading {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.type-body {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.type-body-small {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+
+.type-system-label {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.type-metadata {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
+
+.type-micro {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ─── Page grid ────────────────────────────────────────────── */
+.page-shell {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-grid {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.page-main {
+  flex: 1;
+  padding-top: calc(var(--chrome-h) + 1.5rem);
+  padding-bottom: calc(var(--chrome-b) + 2rem);
+}
+
+/* Subtle editorial guide — not a full 12-col overlay */
+.page-guides {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+.page-guides::before,
+.page-guides::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.page-guides::before {
+  left: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
+}
+
+.page-guides::after {
+  right: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
+}
+
+@media (max-width: 640px) {
+  .page-guides {
+    display: none;
+  }
+}
+
+/* ─── Interaction utilities ────────────────────────────────── */
+.system-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--foreground);
+  border: none;
+  background: transparent;
+  padding: 0.55rem 0;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-system),
+    gap var(--duration-med) var(--ease-system);
+}
+
+.system-link::before {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: var(--line-active);
+  transition: width var(--duration-med) var(--ease-system);
+}
+
+.system-link:hover,
+.system-link:focus-visible {
+  color: var(--signal);
+  gap: 0.9rem;
+}
+
+.system-link:hover::before,
+.system-link:focus-visible::before {
+  width: 2.25rem;
+}
+
+.system-link__arrow {
+  display: inline-block;
+  transition: transform var(--duration-fast) var(--ease-system);
+}
+
+.system-link:hover .system-link__arrow,
+.system-link:focus-visible .system-link__arrow {
+  transform: translateX(3px);
+}
+
+/* ─── Glitch foundation (event-driven, not continuous) ─────── */
+[data-glitch="active"] {
+  position: relative;
+  animation: glitch-displace var(--duration-med) steps(2, end) 1;
+}
+
+[data-glitch="active"]::after {
+  content: attr(data-glitch-text);
+  position: absolute;
+  inset: 0;
+  color: var(--error);
+  clip-path: inset(35% 0 40% 0);
+  transform: translate(2px, -1px);
+  opacity: 0.85;
+  pointer-events: none;
+  animation: glitch-slice var(--duration-med) steps(2, end) 1;
+}
+
+@keyframes glitch-displace {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translate(-2px, 1px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(2px, -1px);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-1px, 0);
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes glitch-slice {
+  0%,
+  100% {
+    clip-path: inset(40% 0 45% 0);
+    transform: translate(2px, -1px);
+  }
+  50% {
+    clip-path: inset(10% 0 60% 0);
+    transform: translate(-3px, 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glitch="active"],
+  [data-glitch="active"]::after {
+    animation: none;
+  }
+
+  .system-link,
+  .system-link::before,
+  .system-link__arrow {
+    transition: none;
+  }
 }
