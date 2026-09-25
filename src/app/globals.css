@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
+/* Phase A base tokens — full design system in Phase B */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #050505;
+  --foreground: #e8e8e3;
 }
 
 @theme inline {

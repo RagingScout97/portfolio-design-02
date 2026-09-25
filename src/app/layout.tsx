@@ -14,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "Portfolio foundation",
+  title: "RAGINGSCOUT97 // System Interface",
+  description:
+    "Software Developer / AI Platform Engineer — experimental system interface portfolio.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
