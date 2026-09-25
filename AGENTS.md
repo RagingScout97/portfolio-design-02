@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Creative direction
 
-- Brand: **RAGINGSCOUT97** — Software Developer / AI Platform Engineer.
+- Brand: **RAGINGSCOUT97** — Software Engineer / AI Platform Engineer.
 - Concept: experimental system interface — premium dark editorial + controlled glitch events.
 - Glitch is an **event**, not permanent decoration (~80% clean / ~20% rare corruption).
 - Single continuous page experience. System nav codes: `00 / ROOT` … `05 / UPLINK`.
@@ -24,6 +24,31 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - System chrome: `src/components/system`. Sections: `src/components/sections`.
 - Glitch / boot features: `src/features/glitch`, `src/features/boot`.
 - Do not replace working systems without a clear, stated justification.
+
+## Strict content / data rules
+
+Portfolio copy and facts come **only** from verified typed data (or explicit user-provided updates).
+
+**NEVER invent:**
+
+- employers
+- employment dates or start dates
+- internships
+- projects
+- technologies
+- skills
+- achievements
+- metrics
+- awards
+- responsibilities
+- team sizes, revenue, user counts, or similar claims
+
+If data is missing, leave it missing. Do not create plausible filler.
+
+Role titles use **Software Engineer** / **AI Platform Engineer**.  
+“Software development” may still describe the domain of work — do not blindly replace every occurrence.
+
+The Next.js circular **N** badge is local development tooling. Do not style around it, hide it with CSS hacks, or treat it as site design.
 
 ## Change discipline
 

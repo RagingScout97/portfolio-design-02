@@ -1083,7 +1083,21 @@ body {
   grid-column: 4 / 9;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.15rem;
+}
+
+.execution-step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.execution-step__connector {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--foreground-dim);
+  padding: 0.2rem 0 0.2rem 0.85rem;
+  line-height: 1;
 }
 
 .execution-record {
@@ -1114,6 +1128,25 @@ body {
   background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
 }
 
+.execution-record--live {
+  border-color: color-mix(in srgb, var(--signal) 35%, var(--line));
+}
+
+.execution-record__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+}
+
+.execution-record__roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
 .execution-record__role {
   margin: 0;
   font-family: var(--font-display), ui-sans-serif, sans-serif;
@@ -1126,7 +1159,7 @@ body {
 
 .execution-record__focus {
   list-style: none;
-  margin: 0;
+  margin: 0.25rem 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1135,6 +1168,11 @@ body {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   color: var(--foreground-muted);
+}
+
+.execution-bus__node--live {
+  border-color: var(--signal);
+  background: var(--signal);
 }
 
 .execution-inspect {
@@ -1151,6 +1189,37 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.execution-early {
+  margin-top: clamp(2rem, 5vh, 3rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  max-width: 36rem;
+}
+
+.execution-early__list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.execution-early__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.execution-early__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 @media (max-width: 900px) {
@@ -1198,10 +1267,6 @@ body {
 
   .experience-code {
     font-size: clamp(3.5rem, 22vw, 5rem);
-  }
-
-  .execution-branch {
-    display: none;
   }
 }
 

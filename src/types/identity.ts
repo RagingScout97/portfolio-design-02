@@ -20,3 +20,12 @@ export type IdentityContent = {
     items: string[];
   };
 };
+
+/** Stored for later personal-layer use — not all items are shown in Identity. */
+export type PersonalInterests = {
+  offlineVisible: string[];
+  gaming: string[];
+  creative: string[];
+  /** Interest / basic experience only — not a professional specialty. */
+  creativeNotes: Record<string, string>;
+};

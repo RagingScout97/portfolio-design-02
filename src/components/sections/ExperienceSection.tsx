@@ -9,8 +9,6 @@ import { experienceContent } from "@/data/experience";
  * Not a résumé timeline.
  */
 export function ExperienceSection() {
-  const activeModule = experienceContent.modules[0];
-
   return (
     <section
       id="experience"
@@ -34,21 +32,26 @@ export function ExperienceSection() {
           <SystemLabel tone="muted" className="mt-4">
             {experienceContent.subtitle}
           </SystemLabel>
+          <SystemLabel tone="dim" className="mt-3 block">
+            {experienceContent.totalExperienceLabel}
+          </SystemLabel>
         </div>
 
         <div className="experience-lede">
           <SystemLabel tone="dim">ORG / MODULE</SystemLabel>
           <p className="type-heading mt-3 text-foreground">
-            {activeModule?.organization ?? "—"}
+            {experienceContent.organization}
           </p>
+          <SystemLabel tone="muted" className="mt-2 block">
+            {experienceContent.organizationLegalName}
+          </SystemLabel>
           <p className="type-body-small mt-4 text-foreground-muted max-w-sm">
-            One organization. Two concurrent tracks — software development and AI
-            platform engineering — under the same active execution state.
+            {experienceContent.lede}
           </p>
         </div>
       </header>
 
-      {activeModule ? <ExecutionTrace module={activeModule} /> : null}
+      <ExecutionTrace content={experienceContent} />
     </section>
   );
 }

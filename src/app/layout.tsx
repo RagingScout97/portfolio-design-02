@@ -23,7 +23,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "RAGINGSCOUT97 // System Interface",
   description:
-    "Software Developer / AI Platform Engineer — experimental system interface portfolio.",
+    "Software Engineer / AI Platform Engineer — experimental system interface portfolio.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

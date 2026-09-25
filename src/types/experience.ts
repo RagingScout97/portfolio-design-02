@@ -3,27 +3,46 @@ export type ExperienceInspection = {
   items: string[];
 };
 
-export type ExperienceTrack = {
+/** A single execution-log record in the Amdocs progression. */
+export type ExperienceRecord = {
   id: string;
   code: string;
-  role: string;
-  branch: string;
-  focus: string[];
+  /** Display start marker, e.g. DEC 2023 */
+  periodStart: string;
+  /** Display end marker, e.g. JUN 2025 or PRESENT */
+  periodEnd: string;
+  /** Full span for metadata, e.g. DEC 2023 → JUN 2025 */
+  periodLabel: string;
+  /** One or more concurrent role titles under this record. */
+  roles: string[];
+  state: "complete" | "active";
+  stateLabel?: string;
+  /** Optional concurrent branch labels (current record only). */
+  concurrentBranches?: string[];
+  focus?: string[];
   inspection: ExperienceInspection;
 };
 
-export type ExperienceModule = {
+export type EarlyLogEntry = {
   id: string;
-  organization: string;
+  role: string;
   period: string;
-  state: "active" | "complete";
-  stateLabel: string;
-  tracks: ExperienceTrack[];
+};
+
+export type ExperienceEarlyLog = {
+  label: string;
+  organization: string;
+  entries: EarlyLogEntry[];
 };
 
 export type ExperienceContent = {
   code: string;
   title: string;
   subtitle: string;
-  modules: ExperienceModule[];
+  totalExperienceLabel: string;
+  lede: string;
+  organization: string;
+  organizationLegalName: string;
+  records: ExperienceRecord[];
+  earlyLog?: ExperienceEarlyLog;
 };
