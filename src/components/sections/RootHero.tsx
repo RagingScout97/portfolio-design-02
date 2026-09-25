@@ -1,0 +1,66 @@
+import { IndexLabel } from "@/components/system/IndexLabel";
+import { SystemLabel } from "@/components/system/SystemLabel";
+import { SystemLink } from "@/components/system/SystemLink";
+import { RootHeroTypography } from "@/components/sections/RootHeroTypography";
+import { profile } from "@/data/profile";
+
+/**
+ * 00 / ROOT — hero viewport.
+ * Typography is the visual. No WebGL. No section placeholders below.
+ */
+export function RootHero() {
+  return (
+    <section
+      id="root"
+      aria-label="Root"
+      className="hero-root page-grid relative z-10"
+    >
+      {/* Distributed identity metadata */}
+      <aside className="hero-meta-name">
+        <SystemLabel tone="muted">{profile.name}</SystemLabel>
+      </aside>
+
+      <aside className="hero-meta-roles">
+        {profile.roles.map((role) => (
+          <SystemLabel key={role} tone="dim" className="block">
+            {role}
+          </SystemLabel>
+        ))}
+      </aside>
+
+      <aside className="hero-meta-statement" aria-label="Statement">
+        {profile.statement.map((line) => (
+          <p key={line} className="type-heading hero-statement-line">
+            {line}
+          </p>
+        ))}
+      </aside>
+
+      <RootHeroTypography />
+
+      <div className="hero-actions">
+        <SystemLink href={profile.actions.explore.href}>
+          {profile.actions.explore.label}
+        </SystemLink>
+        <SystemLink href={profile.actions.identity.href}>
+          {profile.actions.identity.label}
+        </SystemLink>
+      </div>
+
+      <a href={profile.nextSignal.href} className="hero-next group">
+        <SystemLabel tone="dim" className="group-hover:text-signal transition-colors duration-150">
+          NEXT SIGNAL
+        </SystemLabel>
+        <IndexLabel
+          code={profile.nextSignal.code}
+          label={profile.nextSignal.label}
+          className="mt-1"
+        />
+        <span
+          aria-hidden
+          className="mt-2 block h-8 w-px bg-line transition-colors duration-150 group-hover:bg-line-active"
+        />
+      </a>
+    </section>
+  );
+}
