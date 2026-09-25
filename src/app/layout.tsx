@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Syne } from "next/font/google";
 
 import { SystemChrome } from "@/components/system/SystemChrome";
+import { SectionProvider } from "@/features/system/SectionProvider";
 
 import "./globals.css";
 
@@ -32,9 +33,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${syne.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="page-shell">
-        <div className="page-guides" aria-hidden />
-        <SystemChrome />
-        {children}
+        <SectionProvider>
+          <div className="page-guides" aria-hidden />
+          <SystemChrome />
+          {children}
+        </SectionProvider>
       </body>
     </html>
   );

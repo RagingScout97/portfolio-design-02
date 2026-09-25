@@ -1,0 +1,54 @@
+import { Hairline } from "@/components/system/Hairline";
+import { IndexLabel } from "@/components/system/IndexLabel";
+import { SystemLabel } from "@/components/system/SystemLabel";
+import { ExecutionTrace } from "@/components/sections/ExecutionTrace";
+import { experienceContent } from "@/data/experience";
+
+/**
+ * 02 / EXPERIENCE — execution history module.
+ * Not a résumé timeline.
+ */
+export function ExperienceSection() {
+  const activeModule = experienceContent.modules[0];
+
+  return (
+    <section
+      id="experience"
+      aria-label="Experience"
+      className="experience-section page-grid relative z-10"
+    >
+      <div className="experience-bridge" aria-hidden>
+        <IndexLabel code="01" label="IDENTITY" />
+        <span className="experience-bridge__rule" />
+        <IndexLabel code="02" label="EXPERIENCE" />
+      </div>
+
+      <Hairline className="experience-rule" />
+
+      <header className="experience-header">
+        <div className="experience-marker">
+          <p className="experience-code" aria-hidden>
+            {experienceContent.code}
+          </p>
+          <h2 className="experience-title">{experienceContent.title}</h2>
+          <SystemLabel tone="muted" className="mt-4">
+            {experienceContent.subtitle}
+          </SystemLabel>
+        </div>
+
+        <div className="experience-lede">
+          <SystemLabel tone="dim">ORG / MODULE</SystemLabel>
+          <p className="type-heading mt-3 text-foreground">
+            {activeModule?.organization ?? "—"}
+          </p>
+          <p className="type-body-small mt-4 text-foreground-muted max-w-sm">
+            One organization. Two concurrent tracks — software development and AI
+            platform engineering — under the same active execution state.
+          </p>
+        </div>
+      </header>
+
+      {activeModule ? <ExecutionTrace module={activeModule} /> : null}
+    </section>
+  );
+}
