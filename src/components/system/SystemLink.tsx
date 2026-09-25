@@ -8,6 +8,8 @@ type SystemLinkProps = {
   onClick?: () => void;
   className?: string;
   showArrow?: boolean;
+  locked?: boolean;
+  lockedHint?: string;
 };
 
 export function SystemLink({
@@ -16,7 +18,24 @@ export function SystemLink({
   onClick,
   className,
   showArrow = true,
+  locked = false,
+  lockedHint = "MODULE LOCKED",
 }: SystemLinkProps) {
+  if (locked) {
+    return (
+      <span
+        className={cn("system-link system-link--locked", className)}
+        aria-disabled="true"
+        title={lockedHint}
+      >
+        <span>{children}</span>
+        <span className="type-micro text-foreground-dim tracking-[0.12em]">
+          [{lockedHint}]
+        </span>
+      </span>
+    );
+  }
+
   const content = (
     <>
       <span>{children}</span>

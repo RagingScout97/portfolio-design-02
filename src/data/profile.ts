@@ -8,7 +8,11 @@ export const profile: Profile = {
   roles: ["SOFTWARE DEVELOPER", "AI PLATFORM ENGINEER"],
   statement: ["I BUILD SYSTEMS", "THAT THINK, CONNECT", "& SCALE."],
   actions: {
-    explore: { label: "EXPLORE WORK", href: "#builds" },
+    explore: {
+      label: "EXPLORE WORK",
+      locked: true,
+      lockedHint: "MODULE LOCKED",
+    },
     identity: { label: "IDENTITY", href: "#identity" },
   },
   nextSignal: {

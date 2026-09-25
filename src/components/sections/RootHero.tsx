@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 
 /**
  * 00 / ROOT — hero viewport.
- * Typography is the visual. No WebGL. No section placeholders below.
+ * Typography is the visual. No WebGL.
  */
 export function RootHero() {
   return (
@@ -15,7 +15,6 @@ export function RootHero() {
       aria-label="Root"
       className="hero-root page-grid relative z-10"
     >
-      {/* Distributed identity metadata */}
       <aside className="hero-meta-name">
         <SystemLabel tone="muted">{profile.name}</SystemLabel>
       </aside>
@@ -39,7 +38,11 @@ export function RootHero() {
       <RootHeroTypography />
 
       <div className="hero-actions">
-        <SystemLink href={profile.actions.explore.href}>
+        <SystemLink
+          locked={profile.actions.explore.locked}
+          lockedHint={profile.actions.explore.lockedHint}
+          href={profile.actions.explore.href}
+        >
           {profile.actions.explore.label}
         </SystemLink>
         <SystemLink href={profile.actions.identity.href}>
@@ -48,7 +51,10 @@ export function RootHero() {
       </div>
 
       <a href={profile.nextSignal.href} className="hero-next group">
-        <SystemLabel tone="dim" className="group-hover:text-signal transition-colors duration-150">
+        <SystemLabel
+          tone="dim"
+          className="transition-colors duration-150 group-hover:text-signal"
+        >
           NEXT SIGNAL
         </SystemLabel>
         <IndexLabel
