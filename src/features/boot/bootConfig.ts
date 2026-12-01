@@ -1,23 +1,24 @@
-/** Boot / handshake timing and bypass rules. */
+/** Boot / loading timing and bypass rules. */
 
-export const BOOT_SESSION_KEY = "r97-boot-seen";
+/** Total loading budget (ms). Keep ≤ 1500. */
+export const BOOT_DURATION_MS = 1400;
 
-/** Total handshake budget (ms). Keep ≤ 1500. */
-export const BOOT_DURATION_MS = 1350;
-
-export const BOOT_BEATS = {
-  mark: 0,
-  init: 180,
-  identity: 480,
-  systems: 780,
-  cut: 1080,
-  done: BOOT_DURATION_MS,
-} as const;
+/** Assembly log streamed during loading — describes this site's own parts. */
+export const BOOT_LOG = [
+  "› alloc canvas.layers ×3",
+  "› seed graph.creature (nodes ~780)",
+  "› link edges k=3",
+  "› wire glyphs → construction lines",
+  "› mount rail 00—06",
+  "› arm build crew (cursors)",
+  "› load game: untangle",
+  "› calibrate pointer.repel r=110",
+  "› ready",
+] as const;
 
 /**
- * Development bypass:
+ * Bypass:
  * - URL: `?skipBoot=1`
- * - Returning visit in the same tab session (sessionStorage)
  * - prefers-reduced-motion
  */
 export function shouldSkipBoot(): boolean {
@@ -25,30 +26,9 @@ export function shouldSkipBoot(): boolean {
     return true;
   }
 
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("skipBoot") === "1") {
+  if (new URLSearchParams(window.location.search).get("skipBoot") === "1") {
     return true;
   }
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return true;
-  }
-
-  try {
-    if (sessionStorage.getItem(BOOT_SESSION_KEY) === "1") {
-      return true;
-    }
-  } catch {
-    // sessionStorage may be blocked
-  }
-
-  return false;
-}
-
-export function markBootSeen(): void {
-  try {
-    sessionStorage.setItem(BOOT_SESSION_KEY, "1");
-  } catch {
-    // ignore
-  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

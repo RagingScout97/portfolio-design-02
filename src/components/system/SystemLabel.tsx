@@ -7,6 +7,7 @@ type SystemLabelProps = {
   className?: string;
   as?: "span" | "p" | "div";
   tone?: "default" | "muted" | "dim" | "signal" | "error";
+  id?: string;
 };
 
 const toneClass: Record<NonNullable<SystemLabelProps["tone"]>, string> = {
@@ -22,9 +23,10 @@ export function SystemLabel({
   className,
   as: Tag = "span",
   tone = "muted",
+  id,
 }: SystemLabelProps) {
   return (
-    <Tag className={cn("type-system-label", toneClass[tone], className)}>
+    <Tag id={id} className={cn("type-system-label", toneClass[tone], className)}>
       {children}
     </Tag>
   );

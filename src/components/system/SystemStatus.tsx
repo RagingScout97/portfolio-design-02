@@ -24,15 +24,22 @@ function getOffsetLabel(): string {
 }
 
 export function SystemStatus() {
-  const [clock, setClock] = useState(() => formatClock(new Date()));
-  const [offset] = useState(getOffsetLabel);
+  // Placeholders on the server; real time/zone only after mount (avoids hydration mismatch).
+  const [clock, setClock] = useState("--:--:--");
+  const [offset, setOffset] = useState("IND / UTC");
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setClock(formatClock(new Date()));
-    }, 1000);
+    const tick = () => setClock(formatClock(new Date()));
+    const first = window.setTimeout(() => {
+      tick();
+      setOffset(getOffsetLabel());
+    }, 0);
+    const id = window.setInterval(tick, 1000);
 
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
   }, []);
 
   return (

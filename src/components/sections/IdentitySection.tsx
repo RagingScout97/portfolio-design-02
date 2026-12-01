@@ -2,6 +2,7 @@ import { Hairline } from "@/components/system/Hairline";
 import { IndexLabel } from "@/components/system/IndexLabel";
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { IdentityTrace } from "@/components/sections/IdentityTrace";
+import { WireText } from "@/components/system/WireText";
 import { identityContent } from "@/data/identity";
 
 /**
@@ -26,9 +27,11 @@ export function IdentitySection() {
       <header className="identity-header">
         <div className="identity-marker">
           <p className="identity-code" aria-hidden>
-            {identityContent.code}
+            <WireText text={identityContent.code} />
           </p>
-          <h2 className="identity-title">{identityContent.title}</h2>
+          <h2 className="identity-title">
+            <WireText text={identityContent.title} />
+          </h2>
         </div>
 
         <div className="identity-roles">

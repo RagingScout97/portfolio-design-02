@@ -3,10 +3,11 @@ import { SystemLabel } from "@/components/system/SystemLabel";
 import { SystemLink } from "@/components/system/SystemLink";
 import { RootHeroTypography } from "@/components/sections/RootHeroTypography";
 import { profile } from "@/data/profile";
+import { GraphCreature } from "@/features/creature/GraphCreature";
 
 /**
  * 00 / ROOT — hero viewport.
- * Typography is the visual. No WebGL.
+ * A graph creature beside the name (portrait graph parked in features/face for later).
  */
 export function RootHero() {
   return (
@@ -15,6 +16,8 @@ export function RootHero() {
       aria-label="Root"
       className="hero-root page-grid relative z-10"
     >
+      <GraphCreature className="hero-face" />
+
       <aside className="hero-meta-name">
         <SystemLabel tone="muted">{profile.name}</SystemLabel>
       </aside>

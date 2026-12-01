@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -9,13 +10,18 @@ import {
   type ReactNode,
 } from "react";
 
-import { availableNavigation } from "@/data/navigation";
+import { availableNavigation, navigation } from "@/data/navigation";
+import {
+  getHashModuleId,
+  scrollToModule,
+} from "@/features/system/navigate";
 
 type SectionState = {
   activeId: string;
   code: string;
   label: string;
   progress: number;
+  navigateTo: (id: string) => boolean;
 };
 
 const SectionContext = createContext<SectionState>({
@@ -23,6 +29,7 @@ const SectionContext = createContext<SectionState>({
   code: "00",
   label: "ROOT",
   progress: 0,
+  navigateTo: () => false,
 });
 
 export function useSectionState(): SectionState {
@@ -36,50 +43,89 @@ type SectionProviderProps = {
 /**
  * Lightweight section awareness via IntersectionObserver.
  * Updates React state only when the active section changes — not on every scroll tick.
+ * Deep links: /#root | /#identity | /#experience
  */
 export function SectionProvider({ children }: SectionProviderProps) {
   const sections = availableNavigation;
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "root");
 
+  const navigateTo = useCallback(
+    (id: string) => {
+      const target = navigation.find((item) => item.id === id);
+      if (!target?.available) {
+        return false;
+      }
+
+      const ok = scrollToModule(id);
+      if (ok) {
+        setActiveId(id);
+      }
+      return ok;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const hashId = getHashModuleId();
+    if (hashId && sections.some((item) => item.id === hashId)) {
+      // Defer until layout is ready so scroll-margin applies
+      const frame = window.requestAnimationFrame(() => {
+        scrollToModule(hashId);
+        setActiveId(hashId);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [sections]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hashId = getHashModuleId();
+      if (hashId && sections.some((item) => item.id === hashId)) {
+        scrollToModule(hashId);
+        setActiveId(hashId);
+      }
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [sections]);
+
+  // Scroll-driven tracking. Sections mount after the boot sequence, so look them
+  // up on every tick instead of once at mount (the old observer found none).
+  // Also publishes page scroll progress as --scroll (0..1) for CSS.
   useEffect(() => {
     const ids = sections.map((item) => item.id);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const doc = document.documentElement;
+    let raf = 0;
 
-    if (elements.length === 0) {
-      return;
-    }
+    const update = () => {
+      raf = 0;
+      const max = doc.scrollHeight - window.innerHeight;
+      doc.style.setProperty("--scroll", (max > 0 ? Math.min(1, window.scrollY / max) : 0).toFixed(4));
+      const line = window.innerHeight * 0.4;
+      let nextId = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) nextId = id;
+      }
+      setActiveId((current) => (current === nextId ? current : nextId));
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
 
-    const ratios = new Map<string, number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-
-        let nextId = ids[0];
-        let best = -1;
-        for (const id of ids) {
-          const ratio = ratios.get(id) ?? 0;
-          if (ratio > best) {
-            best = ratio;
-            nextId = id;
-          }
-        }
-
-        setActiveId((current) => (current === nextId ? current : nextId));
-      },
-      {
-        root: null,
-        rootMargin: "-28% 0px -48% 0px",
-        threshold: [0, 0.15, 0.35, 0.55, 0.75],
-      },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      mo.disconnect();
+    };
   }, [sections]);
 
   const value = useMemo(() => {
@@ -98,8 +144,9 @@ export function SectionProvider({ children }: SectionProviderProps) {
       code: current?.code ?? "00",
       label: current?.label ?? "ROOT",
       progress,
+      navigateTo,
     };
-  }, [activeId, sections]);
+  }, [activeId, navigateTo, sections]);
 
   return (
     <SectionContext.Provider value={value}>{children}</SectionContext.Provider>

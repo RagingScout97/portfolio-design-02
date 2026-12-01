@@ -13,9 +13,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Creative direction
 
 - Brand: **RAGINGSCOUT97** — Software Engineer / AI Platform Engineer.
-- Concept: experimental system interface — premium dark editorial + controlled glitch events.
-- Glitch is an **event**, not permanent decoration (~80% clean / ~20% rare corruption).
-- Single continuous page experience. System nav codes: `00 / ROOT` … `05 / UPLINK`.
+- Concept (approved 2026-12-01): **living graph + workbench**.
+  - **Living graph:** the owner's portrait as a node graph (`src/features/face`), sampled from a photo into points. The pointer scatters nodes; links stretch, glow and rejoin. Later stages morph the same graph into section shapes on scroll.
+  - **Workbench:** content pieces visitors can temporarily drag/rearrange, with a way to snap everything back.
+- Motion is welcome and can be everywhere, but must be smooth, purposeful, and degrade under `prefers-reduced-motion`.
+- Single continuous page experience. Dark editorial base; glitch may remain as an accent.
 
 ## Follow the architecture
 
@@ -63,19 +65,20 @@ The Next.js circular **N** badge is local development tooling. Do not style arou
 
 | Phase | Scope |
 |-------|--------|
-| A | Clean reset + architecture (done on this branch) |
-| B | Design system + typography + global shell |
-| C | Hero only (+ short boot) |
-| D–H | Identity → Experience → Builds → Arsenal → Uplink |
-| I | Transitions / glitch / interaction |
-| J | Responsive + a11y + performance |
+| A–E | Reset, design system, hero, Identity, Experience (done; pre-redesign) |
+| 1 | Face-graph hero (living graph + pointer scatter) |
+| 2 | Workbench: draggable pieces + snap-back |
+| 3 | Scroll morph: graph re-forms into section shapes |
+| 4 | Builds → Arsenal → Uplink content, as workbench pieces |
+| 5 | Chrome / navigation rework |
+| 6 | Responsive + a11y + performance pass |
 
 ## Anti-template rules
 
 Do **not** ship:
 
 - Matrix rain, neon purple cyberpunk, permanent scanlines/CRT, constant shake
-- Fake terminal-everywhere, generic particle/Three.js blob/globe backgrounds
+- Fake terminal-everywhere, *generic* particle/Three.js blob/globe backgrounds (the portrait graph is specific to the owner and is allowed)
 - Glassmorphism card grids, bento grids, six identical project cards
 - Skill percentage bars or circular skill meters
 - Generic navbar + hero + cards developer-template layout
@@ -87,7 +90,7 @@ If the design starts looking like a ThemeForest/Webflow template, stop and recon
 
 - Prefer transforms/opacity; never drive animation loops with React `setState`.
 - Respect `prefers-reduced-motion` (see `src/lib/motion.ts`).
-- Idle UI should stay mostly calm; corruption is rare and decays.
+- Animation loops run on canvas/typed arrays or CSS; pause when offscreen. Keep 60fps on a mid-range laptop and stay usable on phones.
 
 ## Verification
 

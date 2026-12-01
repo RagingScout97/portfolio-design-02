@@ -17,15 +17,22 @@ export const navigation: NavItem[] = [
     href: "#experience",
     available: true,
   },
-  { code: "03", id: "builds", label: "BUILDS", href: "#builds", available: false },
   {
-    code: "04",
+    code: "03",
+    id: "playground",
+    label: "PLAY",
+    href: "#playground",
+    available: true,
+  },
+  { code: "04", id: "builds", label: "BUILDS", href: "#builds", available: false },
+  {
+    code: "05",
     id: "arsenal",
     label: "ARSENAL",
     href: "#arsenal",
     available: false,
   },
-  { code: "05", id: "uplink", label: "UPLINK", href: "#uplink", available: false },
+  { code: "06", id: "uplink", label: "UPLINK", href: "#uplink", available: true },
 ];
 
 export const availableNavigation = navigation.filter((item) => item.available);

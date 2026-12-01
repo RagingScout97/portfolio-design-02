@@ -1,126 +1,85 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { SystemLabel } from "@/components/system/SystemLabel";
-import {
-  BOOT_BEATS,
-  markBootSeen,
-  shouldSkipBoot,
-} from "@/features/boot/bootConfig";
+import { BOOT_DURATION_MS, BOOT_LOG, shouldSkipBoot } from "@/features/boot/bootConfig";
 import { cn } from "@/lib/cn";
 
 type BootPhase = "pending" | "booting" | "cutting" | "done";
 
-type BootSequenceProps = {
-  children: ReactNode;
-};
-
 /**
- * Short machine handshake. Not a terminal typing effect.
- * Bypass: ?skipBoot=1 | session seen | prefers-reduced-motion
+ * Loading sequence: a counter races to 100 while an assembly log streams,
+ * then the overlay wipes up and the page assembles underneath.
+ * Counter/log are written to the DOM directly — no per-frame React state.
+ * Bypass: ?skipBoot=1 | prefers-reduced-motion
  */
-export function BootSequence({ children }: BootSequenceProps) {
+export function BootSequence({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<BootPhase>("pending");
-  const [beat, setBeat] = useState(0);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const logRef = useRef<HTMLOListElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    let raf = 0;
     const timers: number[] = [];
 
-    const frame = window.requestAnimationFrame(() => {
-      if (cancelled) {
-        return;
-      }
-
+    raf = requestAnimationFrame(() => {
       if (shouldSkipBoot()) {
         setPhase("done");
         return;
       }
-
       setPhase("booting");
-      timers.push(window.setTimeout(() => setBeat(1), BOOT_BEATS.init));
-      timers.push(window.setTimeout(() => setBeat(2), BOOT_BEATS.identity));
-      timers.push(window.setTimeout(() => setBeat(3), BOOT_BEATS.systems));
-      timers.push(
-        window.setTimeout(() => setPhase("cutting"), BOOT_BEATS.cut),
-      );
-      timers.push(
-        window.setTimeout(() => {
-          markBootSeen();
-          setPhase("done");
-        }, BOOT_BEATS.done),
-      );
+      const start = performance.now();
+      let shown = 0;
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / (BOOT_DURATION_MS - 250));
+        const eased = 1 - (1 - p) ** 2.2;
+        const n = Math.round(eased * 100);
+        if (countRef.current) countRef.current.textContent = String(n).padStart(3, "0");
+        if (barRef.current) barRef.current.style.transform = `scaleX(${eased})`;
+        const want = Math.min(BOOT_LOG.length, Math.floor(eased * BOOT_LOG.length + 0.5));
+        while (shown < want && logRef.current) {
+          const li = document.createElement("li");
+          li.textContent = BOOT_LOG[shown++];
+          logRef.current.appendChild(li);
+        }
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      timers.push(window.setTimeout(() => setPhase("cutting"), BOOT_DURATION_MS - 250));
+      timers.push(window.setTimeout(() => setPhase("done"), BOOT_DURATION_MS + 200));
     });
 
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(frame);
+      cancelAnimationFrame(raf);
       timers.forEach((id) => window.clearTimeout(id));
     };
   }, []);
 
   const showOverlay = phase === "booting" || phase === "cutting";
-  const heroReady = phase === "done";
 
   return (
     <>
       {showOverlay ? (
         <div
-          className={cn(
-            "fixed inset-0 z-50 flex flex-col justify-center bg-background px-[var(--gutter)]",
-            phase === "cutting" && "boot-cut",
-          )}
+          className={cn("boot", phase === "cutting" && "boot--cut")}
           role="status"
           aria-live="polite"
-          aria-label="Initializing interface"
+          aria-label="Loading"
         >
-          <div className="page-grid w-full max-w-[var(--content-max)]">
-            <SystemLabel tone="signal">R97</SystemLabel>
-
-            <div className="mt-10 flex max-w-md flex-col gap-3 font-mono">
-              <BootLine visible={beat >= 1} label="INITIALIZING INTERFACE" />
-              <BootLine
-                visible={beat >= 2}
-                label="IDENTITY"
-                value="VERIFIED"
-              />
-              <BootLine visible={beat >= 3} label="SYSTEMS" value="ONLINE" />
-            </div>
+          <ol ref={logRef} className="boot__log" aria-hidden />
+          <div className="boot__meter" aria-hidden>
+            <span ref={countRef} className="boot__count">
+              000
+            </span>
+            <span className="boot__bar">
+              <span ref={barRef} className="boot__bar-fill" />
+            </span>
           </div>
         </div>
       ) : null}
 
-      {heroReady ? (
-        <div className="animate-hero-enter">{children}</div>
-      ) : null}
+      {phase === "cutting" || phase === "done" ? <div className="animate-hero-enter">{children}</div> : null}
     </>
-  );
-}
-
-function BootLine({
-  visible,
-  label,
-  value,
-}: {
-  visible: boolean;
-  label: string;
-  value?: string;
-}) {
-  return (
-    <p
-      className={cn(
-        "type-metadata text-foreground-muted transition-opacity duration-200",
-        visible ? "opacity-100" : "opacity-0",
-      )}
-    >
-      <span className="text-foreground">{label}</span>
-      {value ? (
-        <>
-          <span className="text-foreground-dim"> {"........"} </span>
-          <span className="text-signal">{value}</span>
-        </>
-      ) : null}
-    </p>
   );
 }

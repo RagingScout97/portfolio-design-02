@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Hide the dev-only route indicator ("N" badge). Errors still surface in dev.
+  devIndicators: false,
 };
 
 export default nextConfig;

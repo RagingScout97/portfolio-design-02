@@ -207,6 +207,7 @@ export function RootHeroTypography({ className }: HeroTypographyProps) {
               <span
                 key={`${word.text}-${index}`}
                 data-hero-char
+                data-wire-char
                 className={cn("hero-char", word.accent && "hero-char--accent")}
               >
                 {char}
