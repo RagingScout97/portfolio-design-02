@@ -20,6 +20,13 @@ type WordSpec = {
   accent?: boolean;
 };
 
+/** Corrupted spellings flashed by the hover glitch. */
+const CORRUPT: Record<string, string[]> = {
+  RAGING: ["R4G!NG", "RΛGING", "RAG1NG", "RΔG|NG"],
+  SCOUT: ["SC0UT", "5COUT", "SCΘUT", "SC_UT"],
+  "97": ["9Z", "#7", "9/", "∂7"],
+};
+
 const WORDS: WordSpec[] = [
   { text: "RAGING", className: "hero-word hero-word--raging" },
   { text: "SCOUT", className: "hero-word hero-word--scout" },
@@ -202,12 +209,18 @@ export function RootHeroTypography({ className }: HeroTypographyProps) {
             className={word.className}
             data-hero-word={word.text}
             aria-hidden
+            onPointerEnter={(e) => {
+              const options = CORRUPT[word.text] ?? [word.text];
+              triggerGlitch(e.currentTarget, {
+                durationMs: 260,
+                overlayText: options[Math.floor(Math.random() * options.length)],
+              });
+            }}
           >
             {word.text.split("").map((char, index) => (
               <span
                 key={`${word.text}-${index}`}
                 data-hero-char
-                data-wire-char
                 className={cn("hero-char", word.accent && "hero-char--accent")}
               >
                 {char}

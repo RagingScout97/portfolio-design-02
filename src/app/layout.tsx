@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, Syne } from "next/font/google";
 
 import { SystemChrome } from "@/components/system/SystemChrome";
-import { BuildLayer } from "@/features/build/BuildLayer";
+import { AssembleLayer } from "@/features/assemble/AssembleLayer";
 import { SectionProvider } from "@/features/system/SectionProvider";
-import { WireLayer } from "@/features/wire/WireLayer";
 
 import "./globals.css";
 
@@ -37,8 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="page-shell">
         <SectionProvider>
           <div className="page-guides" aria-hidden />
-          <WireLayer />
-          <BuildLayer />
+          <AssembleLayer />
           <SystemChrome />
           {children}
         </SectionProvider>

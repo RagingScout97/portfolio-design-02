@@ -2,7 +2,6 @@ import { Hairline } from "@/components/system/Hairline";
 import { IndexLabel } from "@/components/system/IndexLabel";
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { ExecutionTrace } from "@/components/sections/ExecutionTrace";
-import { WireText } from "@/components/system/WireText";
 import { experienceContent } from "@/data/experience";
 
 /**
@@ -27,11 +26,9 @@ export function ExperienceSection() {
       <header className="experience-header">
         <div className="experience-marker">
           <p className="experience-code" aria-hidden>
-            <WireText text={experienceContent.code} />
+            {experienceContent.code}
           </p>
-          <h2 className="experience-title">
-            <WireText text={experienceContent.title} />
-          </h2>
+          <h2 className="experience-title">{experienceContent.title}</h2>
           <SystemLabel tone="muted" className="mt-4">
             {experienceContent.subtitle}
           </SystemLabel>

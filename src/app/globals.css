@@ -276,6 +276,19 @@ body {
 }
 
 /* ─── Glitch foundation (event-driven, not continuous) ─────── */
+/* Hero name: a second, teal slice pulls the other way (RGB split). */
+.hero-word[data-glitch="active"]::before {
+  content: attr(data-glitch-text);
+  position: absolute;
+  inset: 0;
+  color: var(--signal);
+  clip-path: inset(10% 0 62% 0);
+  transform: translate(-4px, 1px);
+  opacity: 0.9;
+  pointer-events: none;
+  animation: glitch-slice var(--duration-med) steps(2, end) 1;
+}
+
 [data-glitch="active"] {
   position: relative;
   animation: glitch-displace var(--duration-med) steps(2, end) 1;
@@ -695,7 +708,8 @@ body {
   }
 
   [data-glitch="active"],
-  [data-glitch="active"]::after {
+  [data-glitch="active"]::after,
+  .hero-word[data-glitch="active"]::before {
     animation: none;
   }
 
@@ -1695,38 +1709,16 @@ main > section[id] {
   }
 }
 
-/* ─── Overlay canvases: construction lines + build crew ────── */
-.wire-layer,
-.build-layer {
+/* ─── Overlay canvas: graph assembly particles ─────────────── */
+.assemble-layer {
   position: fixed;
   inset: 0;
+  z-index: 45;
   width: 100vw;
   height: 100vh;
   pointer-events: none;
 }
 
-.wire-layer {
-  z-index: 0; /* earlier in DOM than <main>, so content paints over it: lines run behind the glyphs */
-}
-
-.build-layer {
-  z-index: 45;
-}
-
-/* A glyph whose construction lines are live turns into its own outline. */
-[data-wire-char][data-wired] {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--foreground);
-}
-
-.wire-char {
-  display: inline-block;
-}
-
-/* Blocks start hidden; the build crew (BuildLayer, JS only) boxes then types them in. */
-html[data-build="on"] main section:not(#root) > * {
-  clip-path: polygon(0 0, 0 0, 0 0);
-}
 
 /* ─── Boot / loading ───────────────────────────────────────── */
 .boot {
@@ -2034,4 +2026,10 @@ html[data-build="on"] main section:not(#root) > * {
   .uplink-packets span {
     animation: none;
   }
+}
+
+/* The hero cat ate the cursor (briefly): hide the real one while she chews. */
+html.cat-ate-cursor,
+html.cat-ate-cursor * {
+  cursor: none !important;
 }

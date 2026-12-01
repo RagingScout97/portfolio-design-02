@@ -473,7 +473,7 @@ export function FaceGraph({ className }: { className?: string }) {
           ctx.globalAlpha = 0.5 * (1 - age / WAVE_MS);
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.arc(w.x, w.y, age * WAVE_SPEED, 0, Math.PI * 2);
+          ctx.arc(w.x, w.y, Math.max(0, age * WAVE_SPEED), 0, Math.PI * 2);
           ctx.stroke();
         }
         ctx.globalAlpha = 1;

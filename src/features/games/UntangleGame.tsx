@@ -521,7 +521,7 @@ export function UntangleGame({ className }: { className?: string }) {
       ctx.strokeStyle = color;
       ctx.lineWidth = lw;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
       ctx.stroke();
     };
 
@@ -703,7 +703,7 @@ export function UntangleGame({ className }: { className?: string }) {
         ctx.globalAlpha = a;
         ctx.fillStyle = pal.bg;
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
         ctx.fill();
         if (reached) ring(x, y, r, pal.signal, a, 1.5);
         else {
