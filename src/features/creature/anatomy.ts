@@ -40,6 +40,8 @@ export type Face = {
   earFlick: [number, number];
   whiskerDroop: number;
   whiskerTwitch: [number, number];
+  /** 0..1: pupils narrow to vertical slits (angry). */
+  slit: number;
 };
 
 export type Anatomy = {
@@ -162,8 +164,8 @@ export function shapeFace(a: Anatomy, f: Face, t: number) {
     const irisOpen = Math.min(1, o * 1.3);
     for (let k = 0; k < IRIS_N; k++) {
       const ang = (k / IRIS_N) * Math.PI * 2;
-      th[ir + k] = side * EYE_TH + ox + Math.cos(ang) * r;
-      ph[ir + k] = EYE_PH - 0.03 + oy * Math.min(1, o) + Math.sin(ang) * r * irisOpen;
+      th[ir + k] = side * EYE_TH + ox + Math.cos(ang) * r * (1 - f.slit * 0.72);
+      ph[ir + k] = EYE_PH - 0.03 + oy * Math.min(1, o) + Math.sin(ang) * r * irisOpen * (1 + f.slit * 0.2);
     }
   }
 
