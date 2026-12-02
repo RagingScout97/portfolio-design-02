@@ -140,9 +140,19 @@ export function GraphCreature({ className }: { className?: string }) {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const narrow = width < 900;
-      R = narrow ? Math.min(width * 0.28, height * 0.19) : Math.min(height * 0.28, width * 0.16);
-      cx = narrow ? width * 0.55 : width * 0.7;
-      cy = narrow ? height * 0.66 : height * 0.54;
+      if (narrow) {
+        // Stacked layout: the cat gets her own zone between the name line and the
+        // headline (CSS reserves --cat-zone ≈ 2.95R below .hero-meta-name).
+        R = Math.min(width * 0.24, 105);
+        cx = width * 0.5;
+        const name = canvas.parentElement?.querySelector(".hero-meta-name");
+        const top = name ? name.getBoundingClientRect().bottom - rect.top : 90;
+        cy = top + R * 1.45 + 8;
+      } else {
+        R = Math.min(height * 0.28, width * 0.16);
+        cx = width * 0.7;
+        cy = height * 0.54;
+      }
     };
 
     // ── Input ──
@@ -344,7 +354,14 @@ export function GraphCreature({ className }: { className?: string }) {
         const plainEye = Math.max(0, 1 - f.happy[e] - f.squeeze[e] - f.sleep);
         strokeRun(A.eyes[e], A.sizes.eye, plainEye > 0.5);
         ctx.stroke();
-        const irisVis = Math.min(1, f.open[e]) * plainEye;
+        // Only fill the iris once its nodes have settled (not mid fly-in / scatter).
+        let spread = 0;
+        for (let k = 0; k < A.sizes.iris; k++) {
+          const i = A.irises[e] + k;
+          spread += Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
+        }
+        const settled = clamp01(1 - (spread / A.sizes.iris - 4) / 20);
+        const irisVis = Math.min(1, f.open[e]) * plainEye * settled;
         if (irisVis < 0.15) continue;
         ctx.fillStyle = ink;
         ctx.globalAlpha = 0.92 * irisVis;
@@ -587,6 +604,10 @@ export function GraphCreature({ className }: { className?: string }) {
   }, []);
 
   return <canvas ref={canvasRef} aria-hidden className={className} />;
+}
+
+function clamp01(v: number) {
+  return Math.min(1, Math.max(0, v));
 }
 
 function lerp(a: number, b: number, t: number) {
