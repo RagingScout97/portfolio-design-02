@@ -4,7 +4,7 @@ set -e
 DIR="$HOME/projects/portfolio-api"
 cd "$DIR/repo"
 git pull --ff-only
-cd api
+cd server
 npm ci --omit=dev --no-fund --no-audit
 for f in run.sh start.sh stop.sh status.sh deploy.sh; do
   install -m 700 "deploy/termux/$f" "$DIR/$f"

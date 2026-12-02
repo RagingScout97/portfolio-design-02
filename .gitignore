@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# api (phone backend)
-/api/node_modules
-/api/data
+# server (content API on the phone)
+/server/node_modules
+/server/data
 !.env.example

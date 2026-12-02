@@ -1,10 +1,10 @@
 /**
- * The admin form is generated from the API's own zod schemas (api/src/schemas.ts),
+ * The admin form is generated from the API's own zod schemas (server/src/schemas.ts),
  * so the editor and the server always agree on what is valid.
  */
 import { z } from "zod";
 
-import { sectionSchemas, type SectionKey } from "../../../api/src/schemas";
+import { sectionSchemas, type SectionKey } from "../../../server/src/schemas";
 
 export { sectionSchemas, type SectionKey };
 export const SECTION_KEYS = Object.keys(sectionSchemas) as SectionKey[];

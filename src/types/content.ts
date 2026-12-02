@@ -8,7 +8,7 @@ import type { Project } from "@/types/projects";
 import type { SkillGroup } from "@/types/skills";
 import type { SocialLink } from "@/types/social";
 
-/** All admin-editable content. Keys match the content API sections (api/src/schemas.ts). */
+/** All admin-editable content. Keys match the content API sections (server/src/schemas.ts). */
 export type SiteContent = {
   profile: Profile;
   identity: IdentityContent;

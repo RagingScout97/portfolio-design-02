@@ -1,5 +1,5 @@
 /**
- * Writes api/seed/content.json from the site's current typed data (src/data).
+ * Writes server/seed/content.json from the site's current typed data (src/data).
  * The API imports this on first boot, so the database starts with exactly
  * what the site shows today — nothing invented.
  */

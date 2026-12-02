@@ -22,8 +22,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Follow the architecture
 
 - Prefer `src/app`, `src/components`, `src/features`, `src/data`, `src/lib`, `src/types`.
-- Content is admin-editable (decided 2026-12-02). UI reads it via `getContent()` (`src/lib/content.ts`) from the content API (`api/`, runs on the owner's phone behind Cloudflare Tunnel at `portfolio-api.ragingscout97.in`). `src/data` is the seed + fallback; never hardcode content in UI.
-- Content shape: `src/types/*` ↔ zod schemas in `api/src/schemas.ts` (the admin form is generated from these). Change both together.
+- Content is admin-editable (decided 2026-12-02). UI reads it via `getContent()` (`src/lib/content.ts`) from the content API (`server/`, runs on the owner's phone behind Cloudflare Tunnel at `portfolio-api.ragingscout97.in`). `src/data` is the seed + fallback; never hardcode content in UI.
+- Content shape: `src/types/*` ↔ zod schemas in `server/src/schemas.ts` (the admin form is generated from these). Change both together.
 - Admin UI: `src/app/(admin)/admin` + `src/features/admin`, served at `admin.ragingscout97.in`. Site lives in `src/app/(site)`.
 - System chrome: `src/components/system`. Sections: `src/components/sections`.
 - Glitch / boot features: `src/features/glitch`, `src/features/boot`.
