@@ -2,7 +2,7 @@
 
 /** Browser client for the content API (portfolio-api.ragingscout97.in). Session is an httpOnly cookie. */
 
-const API = (process.env.NEXT_PUBLIC_CONTENT_API_URL ?? "").replace(/\/$/, "");
+const API = (process.env.NEXT_PUBLIC_CONTENT_API_URL || "https://portfolio-api.ragingscout97.in").replace(/\/$/, "");
 
 export type Issue = { path: string; message: string };
 

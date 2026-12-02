@@ -14,6 +14,12 @@ import type { SiteContent } from "@/types/content";
 /** Cache tag for everything fetched from the content API. */
 export const CONTENT_TAG = "content";
 
+/** Public URL of the content API (not a secret). Used on Vercel when CONTENT_API_URL is unset. */
+export const DEFAULT_CONTENT_API_URL = "https://portfolio-api.ragingscout97.in";
+
+/** Safety net: even without an on-demand revalidate, content is re-checked at most once a minute. */
+const REVALIDATE_SECONDS = 60;
+
 /** The typed data in src/data — the seed for the API and the fallback when it is unavailable. */
 export const fallbackContent: SiteContent = {
   profile,
@@ -43,13 +49,12 @@ function merge(sections: Partial<SiteContent> | undefined): SiteContent {
  *   keeps serving the last good page instead of reverting to src/data.
  */
 export const getContent = cache(async (): Promise<SiteContent> => {
-  const base = process.env.CONTENT_API_URL;
+  const base = process.env.CONTENT_API_URL || (process.env.VERCEL ? DEFAULT_CONTENT_API_URL : undefined);
   if (!base) return fallbackContent;
 
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/api/content`, {
-      cache: "force-cache",
-      next: { tags: [CONTENT_TAG] },
+      next: { tags: [CONTENT_TAG], revalidate: REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`content API responded ${res.status}`);

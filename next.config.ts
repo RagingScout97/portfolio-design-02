@@ -6,7 +6,7 @@ const ADMIN_HOST = "admin.ragingscout97.in";
 // The admin UI (browser) talks to the content API; the public site only fetches it server-side.
 const apiOrigin = (() => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_CONTENT_API_URL ?? "").origin;
+    return new URL(process.env.NEXT_PUBLIC_CONTENT_API_URL || "https://portfolio-api.ragingscout97.in").origin;
   } catch {
     return "";
   }
@@ -62,16 +62,6 @@ const nextConfig: NextConfig = {
       afterFiles: [],
       fallback: [],
     };
-  },
-  async redirects() {
-    return [
-      {
-        source: "/admin",
-        has: [{ type: "host", value: String.raw`(?:www\.)?ragingscout97\.in` }],
-        destination: `https://${ADMIN_HOST}/`,
-        permanent: false,
-      },
-    ];
   },
 };
 
