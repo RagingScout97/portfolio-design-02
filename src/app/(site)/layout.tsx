@@ -7,7 +7,7 @@ import { GlitchHover } from "@/features/glitch/GlitchHover";
 import { SectionProvider } from "@/features/system/SectionProvider";
 import { getContent } from "@/lib/content";
 
-import "./globals.css";
+import "../globals.css";
 
 const syne = Syne({
   variable: "--font-display",

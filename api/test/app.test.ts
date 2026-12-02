@@ -168,3 +168,23 @@ describe("admin editing", () => {
     assert.deepEqual(ctx.content.get("skills")?.data, seed.skills);
   });
 });
+
+describe("backups", () => {
+  it("writes a readable copy and keeps only the newest N", async () => {
+    const { mkdtempSync, readdirSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { backupDb } = await import("../src/backup.ts");
+    const dir = mkdtempSync(join(tmpdir(), "rs-backup-"));
+    const db = openDb(join(dir, "live.db"));
+    new ContentStore(db).seed(seed);
+    for (let i = 0; i < 3; i++) {
+      backupDb(db, join(dir, "b"), 2);
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    const files = readdirSync(join(dir, "b"));
+    assert.equal(files.length, 2);
+    const copy = new ContentStore(openDb(join(dir, "b", files[1]!)));
+    assert.deepEqual(copy.getAll().sections, seed);
+  });
+});

@@ -2,7 +2,17 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// The site is fully static, so a nonce-less CSP (per the Next.js CSP guide).
+const ADMIN_HOST = "admin.ragingscout97.in";
+// The admin UI (browser) talks to the content API; the public site only fetches it server-side.
+const apiOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_CONTENT_API_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+
+// The site is statically rendered, so a nonce-less CSP (per the Next.js CSP guide).
 // React needs 'unsafe-eval' only in development for error overlays.
 const csp = [
   "default-src 'self'",
@@ -10,7 +20,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -35,8 +45,33 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Don't advertise the framework in responses.
   poweredByHeader: false,
+  experimental: {
+    // Two root layouts — (site) and (admin) — so the 404 page is global.
+    globalNotFound: true,
+  },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      { source: "/admin", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
+  },
+  async rewrites() {
+    return {
+      // admin.ragingscout97.in/ serves the admin app.
+      beforeFiles: [{ source: "/", has: [{ type: "host", value: ADMIN_HOST }], destination: "/admin" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+  async redirects() {
+    return [
+      {
+        source: "/admin",
+        has: [{ type: "host", value: String.raw`(?:www\.)?ragingscout97\.in` }],
+        destination: `https://${ADMIN_HOST}/`,
+        permanent: false,
+      },
+    ];
   },
 };
 

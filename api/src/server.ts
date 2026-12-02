@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
+import { scheduleBackups } from "./backup.ts";
 import { AuthStore } from "./auth.ts";
 import { API_ROOT, loadConfig } from "./config.ts";
 import { ContentStore } from "./content.ts";
@@ -29,6 +30,7 @@ if (auth.ensureAdmin(config.adminUsername, config.adminPassword)) {
 }
 
 auth.purgeExpired();
+if (config.dbPath !== ":memory:") scheduleBackups(db, resolve(dirname(config.dbPath), "backups"));
 setInterval(() => auth.purgeExpired(), 3_600_000).unref();
 
 const app = createApp({
