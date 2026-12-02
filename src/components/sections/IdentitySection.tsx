@@ -28,7 +28,7 @@ export function IdentitySection() {
           <p className="identity-code" aria-hidden>
             {identityContent.code}
           </p>
-          <h2 className="identity-title">{identityContent.title}</h2>
+          <h2 className="identity-title" data-glitch-hover>{identityContent.title}</h2>
         </div>
 
         <div className="identity-roles">

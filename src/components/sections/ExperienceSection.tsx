@@ -28,7 +28,7 @@ export function ExperienceSection() {
           <p className="experience-code" aria-hidden>
             {experienceContent.code}
           </p>
-          <h2 className="experience-title">{experienceContent.title}</h2>
+          <h2 className="experience-title" data-glitch-hover>{experienceContent.title}</h2>
           <SystemLabel tone="muted" className="mt-4">
             {experienceContent.subtitle}
           </SystemLabel>
