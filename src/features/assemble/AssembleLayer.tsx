@@ -6,11 +6,14 @@ import { getPrefersReducedMotion } from "@/lib/motion";
 
 /** Blocks that assemble on the way in (below the hero) … */
 const ASSEMBLE = "main section:not(#root) > *";
-/** … and every block, hero included, decimates on the way out at the top. */
-const ALL = "main section > *";
+/** … and every block, hero included, decimates on the way out at the top.
+ *  (The cat's canvas is excluded: she assembles herself.) */
+const ALL = "main section > *:not(.hero-face)";
 
-const ENTER_BAND = 0.2; // bottom 20% of the viewport: particles gather into the block
-const EXIT_BAND = 0.14; // top 14%: the block breaks into dots and drifts away
+const ENTER_BAND = 0.3; // while scrolling: bottom 30% of the viewport gathers…
+const EXIT_BAND = 0.18; // …and the top 18% breaks into dots and drifts away
+const IDLE_MS = 160; // scrolling "stopped" after this long without a scroll event
+const SPEED = 1.5; // progress per second (~0.65s from dust to built)
 const CELL = 6; // halftone cell (px) used for the dot mask
 const MAX_POINTS = 900;
 const LINK = 26; // px: neighbouring particles on a line link up into a graph
@@ -137,7 +140,8 @@ export function AssembleLayer() {
     /** Halftone mask: v=0 nothing, small v = sparse dots, v=1 solid. */
     const setVisibility = (el: HTMLElement, v: number) => {
       const last = state.get(el);
-      if (last !== undefined && Math.abs(last - v) < 0.004) return;
+      // Skip tiny changes, but always land the exact end states (built / hidden).
+      if (last === v || (last !== undefined && Math.abs(last - v) < 0.004 && v > 0 && v < 1)) return;
       state.set(el, v);
       if (v >= 1) return clearMask(el);
       if (v <= 0.02) {
@@ -153,33 +157,66 @@ export function AssembleLayer() {
       el.style.setProperty("-webkit-mask-size", `${CELL}px ${CELL}px`);
     };
 
-    const update = () => {
+    // Per-block progress (0 = dust, 1 = built), animated over time toward a target.
+    const progress = new WeakMap<Element, number>();
+    const decaying = new WeakMap<Element, boolean>();
+    let lastScroll = -1e9;
+    let lastT = performance.now();
+    let idleTimer = 0;
+
+    const update = (now: number) => {
       raf = 0;
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
       ctx.clearRect(0, 0, width, height);
+      const scrolling = now - lastScroll < IDLE_MS;
       const room = Math.max(0, document.documentElement.scrollHeight - height - window.scrollY);
       const assembling = new Set(document.querySelectorAll(ASSEMBLE));
+      let busy = false;
 
       document.querySelectorAll<HTMLElement>(ALL).forEach((el) => {
         const r = el.getBoundingClientRect();
         if (r.height === 0) return;
-
-        // Enter: gather while the block's top crosses the bottom band. Blocks near
-        // the page end must finish within the scroll room that is left.
-        let enter = 1;
-        if (assembling.has(el)) {
-          const band = Math.max(24, Math.min(height * ENTER_BAND, height - (r.top - room)));
-          enter = clamp01((height - r.top) / band);
+        const onScreen = r.bottom > 0 && r.top < height;
+        if (!onScreen) {
+          // Off screen: reset to dust so it assembles again when it comes back.
+          progress.set(el, 0);
+          setVisibility(el, 0);
+          return;
         }
-        // Exit: decay while the block's bottom crosses the top band.
-        const exit = clamp01((height * EXIT_BAND - r.bottom) / (height * EXIT_BAND));
-        const v = Math.min(enter, 1 - exit);
-        setVisibility(el, ease(v));
-        if (v >= 1 || v <= 0 || r.bottom < -40 || r.top > height + 40) return;
+
+        // Target: while scrolling, follow the scroll (gather in the bottom band,
+        // decay in the top band — never at the very top of the page). At rest,
+        // everything on screen completes.
+        let target = 1;
+        if (scrolling) {
+          let enter = 1;
+          if (assembling.has(el)) {
+            const band = Math.max(24, Math.min(height * ENTER_BAND, height - (r.top - room)));
+            enter = clamp01((height - r.top) / band);
+          }
+          const exit = window.scrollY > 4 ? clamp01((height * EXIT_BAND - r.bottom) / (height * EXIT_BAND)) : 0;
+          target = Math.min(enter, 1 - exit);
+        }
+
+        let c = progress.get(el) ?? 0;
+        if (c !== target) {
+          const step = dt * (target < c ? SPEED * 1.3 : SPEED);
+          c = target > c ? Math.min(target, c + step) : Math.max(target, c - step);
+          busy = true;
+        }
+        if (target < c || (target === c && c < 1 && decaying.get(el))) decaying.set(el, r.top < height * 0.5);
+        if (target > c) decaying.set(el, false);
+        progress.set(el, c);
+        setVisibility(el, ease(c));
+        if (c >= 1 || c <= 0) return;
 
         const s = shapeOf(el);
-        const leaving = exit > 0;
-        const k = leaving ? ease(exit) : ease(1 - enter); // 0 = in place, 1 = scattered
-        const alpha = leaving ? (1 - exit) * Math.min(1, exit * 6) : Math.min(1, enter * 5) * (1 - ease(clamp01((enter - 0.7) / 0.3)));
+        const leaving = decaying.get(el) === true;
+        const k = ease(1 - c); // 0 = in place, 1 = scattered
+        const alpha = leaving
+          ? c * Math.min(1, (1 - c) * 6)
+          : Math.min(1, c * 5) * (1 - ease(clamp01((c - 0.7) / 0.3)));
         if (alpha <= 0.01) return;
 
         // Particle positions this frame.
@@ -223,22 +260,32 @@ export function AssembleLayer() {
         }
       });
       ctx.globalAlpha = 1;
+      if (busy || scrolling) schedule();
     };
 
-    const schedule = () => {
+    function schedule() {
       if (!raf) raf = requestAnimationFrame(update);
+    }
+
+    const onScroll = () => {
+      lastScroll = performance.now();
+      schedule();
+      // Make sure we wake up once scrolling stops, so everything on screen completes.
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(schedule, IDLE_MS + 20);
     };
 
     resize();
     window.addEventListener("resize", resize);
-    window.addEventListener("scroll", schedule, { passive: true });
-    const mo = new MutationObserver(schedule);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const mo = new MutationObserver(() => schedule());
     mo.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idleTimer);
       mo.disconnect();
       document.querySelectorAll<HTMLElement>(ALL).forEach(clearMask);
     };

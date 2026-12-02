@@ -14,7 +14,7 @@ export function PlaygroundSection() {
         <p className="playground-code" aria-hidden>
           03
         </p>
-        <h2 className="playground-title">PLAY</h2>
+        <h2 className="playground-title" data-glitch-hover>PLAY</h2>
         <p className="playground-lede">
           Untangle. Drag the nodes until no two lines cross. Every level adds
           two more.

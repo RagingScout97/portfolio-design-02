@@ -18,7 +18,7 @@ export function UplinkSection() {
         <p className="uplink-code" aria-hidden>
           06
         </p>
-        <h2 className="uplink-title">UPLINK</h2>
+        <h2 className="uplink-title" data-glitch-hover>UPLINK</h2>
         <p className="uplink-lede">Open a channel.</p>
       </header>
 
@@ -32,7 +32,7 @@ export function UplinkSection() {
                 rel="noopener noreferrer"
                 className="uplink-channel"
               >
-                <span className="uplink-channel__name">
+                <span className="uplink-channel__name" data-glitch-hover>
                   {link.label.toUpperCase()}
                 </span>
                 <span className="uplink-channel__arrow" aria-hidden>

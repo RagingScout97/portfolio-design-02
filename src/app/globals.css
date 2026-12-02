@@ -276,8 +276,9 @@ body {
 }
 
 /* ─── Glitch foundation (event-driven, not continuous) ─────── */
-/* Hero name: a second, teal slice pulls the other way (RGB split). */
-.hero-word[data-glitch="active"]::before {
+/* Hero name + hover-glitch titles: a second, teal slice pulls the other way (RGB split). */
+.hero-word[data-glitch="active"]::before,
+[data-glitch-hover][data-glitch="active"]::before {
   content: attr(data-glitch-text);
   position: absolute;
   inset: 0;
@@ -709,7 +710,8 @@ body {
 
   [data-glitch="active"],
   [data-glitch="active"]::after,
-  .hero-word[data-glitch="active"]::before {
+  .hero-word[data-glitch="active"]::before,
+  [data-glitch-hover][data-glitch="active"]::before {
     animation: none;
   }
 
