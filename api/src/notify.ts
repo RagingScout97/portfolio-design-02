@@ -16,8 +16,12 @@ export function createRevalidateNotifier(url: string | undefined, secret: string
       body: JSON.stringify({ sections }),
       signal: AbortSignal.timeout(10_000),
     })
-      .then((res) => {
-        if (!res.ok) console.warn(`[notify] revalidate returned ${res.status}`);
+      .then(async (res) => {
+        if (!res.ok) return console.warn(`[notify] revalidate returned ${res.status}`);
+        // Stale-while-revalidate: the first visit after a change still gets the old page
+        // and triggers the re-render. Make that first visit ourselves.
+        await new Promise((r) => setTimeout(r, 1000));
+        await fetch(new URL("/", url), { signal: AbortSignal.timeout(20_000) });
       })
       .catch((err: unknown) => console.warn(`[notify] revalidate failed: ${String(err)}`));
   };

@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import { SystemLabel } from "@/components/system/SystemLabel";
-import { navigation } from "@/data/navigation";
 import { useSectionState } from "@/features/system/SectionProvider";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +18,7 @@ import { cn } from "@/lib/cn";
  * Available modules navigate; locked modules are non-interactive.
  */
 export function SystemNavigator() {
-  const { activeId, navigateTo } = useSectionState();
+  const { activeId, navigateTo, navigation } = useSectionState();
   const [open, setOpen] = useState(false);
   const [eventLabel, setEventLabel] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

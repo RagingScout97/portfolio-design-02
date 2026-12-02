@@ -2,14 +2,15 @@ import { IndexLabel } from "@/components/system/IndexLabel";
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { SystemLink } from "@/components/system/SystemLink";
 import { RootHeroTypography } from "@/components/sections/RootHeroTypography";
-import { profile } from "@/data/profile";
+import { getContent } from "@/lib/content";
 import { GraphCreature } from "@/features/creature/GraphCreature";
 
 /**
  * 00 / ROOT — hero viewport.
  * A graph creature beside the name (portrait graph parked in features/face for later).
  */
-export function RootHero() {
+export async function RootHero() {
+  const { profile } = await getContent();
   return (
     <section
       id="root"

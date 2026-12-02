@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { triggerGlitch } from "@/features/glitch/glitchController";
-import { identityContent } from "@/data/identity";
 import { cn } from "@/lib/cn";
 import type { IdentityTraceItem } from "@/types/identity";
 
@@ -12,15 +11,15 @@ import type { IdentityTraceItem } from "@/types/identity";
  * IDENTITY TRACE — editorial path through roles/domains.
  * Hover reveals context; brief corrupted label via glitch foundation.
  */
-export function IdentityTrace() {
+export function IdentityTrace({ trace }: { trace: IdentityTraceItem[] }) {
   const [activeId, setActiveId] = useState<string | null>(
-    identityContent.trace[0]?.id ?? null,
+    trace[0]?.id ?? null,
   );
   const labelRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const active =
-    identityContent.trace.find((item) => item.id === activeId) ??
-    identityContent.trace[0];
+    trace.find((item) => item.id === activeId) ??
+    trace[0];
 
   return (
     <div className="identity-trace">
@@ -28,7 +27,7 @@ export function IdentityTrace() {
 
       <div className="identity-trace__layout">
         <ol className="identity-trace__path" aria-label="Identity path">
-          {identityContent.trace.map((item, index) => (
+          {trace.map((item, index) => (
             <li key={item.id} className="identity-trace__step">
               {index > 0 ? (
                 <span className="identity-trace__connector" aria-hidden>

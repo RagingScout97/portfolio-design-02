@@ -1,6 +1,5 @@
 "use client";
 
-import { navigation } from "@/data/navigation";
 import { useSectionState } from "@/features/system/SectionProvider";
 import { cn } from "@/lib/cn";
 
@@ -10,7 +9,7 @@ import { cn } from "@/lib/cn";
  * its name sideways; a hairline fills with scroll (--scroll set by SectionProvider).
  */
 export function SystemRail() {
-  const { activeId, navigateTo } = useSectionState();
+  const { activeId, navigateTo, navigation } = useSectionState();
 
   return (
     <nav className="system-rail" aria-label="Sections">
