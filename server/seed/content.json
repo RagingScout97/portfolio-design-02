@@ -1,0 +1,379 @@
+{
+  "profile": {
+    "handle": "RAGINGSCOUT97",
+    "shortHandle": "R97",
+    "name": "PRAKHAR SINGH RAJPUT",
+    "location": "Pune, India",
+    "roles": [
+      "SOFTWARE ENGINEER",
+      "AI PLATFORM ENGINEER"
+    ],
+    "totalExperience": "2.5+ years",
+    "primaryBackground": "Java",
+    "statement": [
+      "I BUILD SYSTEMS",
+      "THAT THINK, CONNECT",
+      "& SCALE."
+    ],
+    "actions": {
+      "explore": {
+        "label": "EXPLORE WORK",
+        "locked": true,
+        "lockedHint": "MODULE LOCKED"
+      },
+      "identity": {
+        "label": "IDENTITY",
+        "href": "#identity"
+      }
+    },
+    "nextSignal": {
+      "code": "01",
+      "label": "IDENTITY",
+      "href": "#identity"
+    }
+  },
+  "identity": {
+    "code": "01",
+    "title": "IDENTITY",
+    "name": "PRAKHAR SINGH RAJPUT",
+    "roles": [
+      "SOFTWARE ENGINEER",
+      "AI PLATFORM ENGINEER"
+    ],
+    "headline": [
+      "I WORK BETWEEN SOFTWARE",
+      "AND INTELLIGENT SYSTEMS."
+    ],
+    "body": [
+      "Building applications and systems is one part of the work. The other is designing AI and agentic solutions that remove friction and make software behave more intelligently.",
+      "My primary technical background is Java. I work across software engineering, AI platforms, and intelligent systems — applications, websites, and AI-driven solutions."
+    ],
+    "trace": [
+      {
+        "id": "engineer",
+        "label": "ENGINEER",
+        "glitchLabel": "ENG1NEER",
+        "annotation": "SOFTWARE ENGINEERING",
+        "details": [
+          "applications",
+          "websites",
+          "systems",
+          "problem solving"
+        ]
+      },
+      {
+        "id": "systems",
+        "label": "SYSTEMS",
+        "glitchLabel": "SYST3MS",
+        "annotation": "CONNECTED SOFTWARE",
+        "details": [
+          "architecture",
+          "interfaces",
+          "integrations"
+        ]
+      },
+      {
+        "id": "ai",
+        "label": "AI",
+        "glitchLabel": "A1",
+        "annotation": "AI PLATFORM ENGINEERING",
+        "details": [
+          "AI solutions",
+          "agentic solutions",
+          "intelligent systems"
+        ]
+      },
+      {
+        "id": "agents",
+        "label": "AGENTS",
+        "glitchLabel": "4GENTS",
+        "annotation": "AGENTIC WORKFLOWS",
+        "details": [
+          "agentic solutions",
+          "internal platforms",
+          "practical automation"
+        ]
+      },
+      {
+        "id": "automation",
+        "label": "AUTOMATION",
+        "glitchLabel": "AUT0",
+        "annotation": "OPERATIONAL LEVERAGE",
+        "details": [
+          "repeatable workflows",
+          "less friction",
+          "faster loops"
+        ]
+      }
+    ],
+    "offline": {
+      "label": "OFFLINE PROCESSES",
+      "items": [
+        "DRAWING / PAINTING",
+        "MOTORCYCLE TRAVEL",
+        "GAMING"
+      ]
+    }
+  },
+  "interests": {
+    "offlineVisible": [
+      "DRAWING / PAINTING",
+      "MOTORCYCLE TRAVEL",
+      "GAMING"
+    ],
+    "gaming": [
+      "FPS games",
+      "PUBG PC",
+      "Valorant",
+      "Minecraft"
+    ],
+    "creative": [
+      "drawing",
+      "painting",
+      "video editing"
+    ],
+    "creativeNotes": {
+      "video editing": "Interest / basic experience only — not a professional specialty."
+    }
+  },
+  "experience": {
+    "code": "02",
+    "title": "EXPERIENCE",
+    "subtitle": "EXECUTION HISTORY",
+    "totalExperienceLabel": "PRO EXPERIENCE / 2.5+ YEARS",
+    "lede": "Amdocs progression — associate, developer, then concurrent Software Engineer and AI Platform Engineer.",
+    "organization": "AMDOCS",
+    "organizationLegalName": "Amdocs",
+    "records": [
+      {
+        "id": "exe-01",
+        "code": "EXE.01",
+        "periodStart": "DEC 2023",
+        "periodEnd": "JUN 2025",
+        "periodLabel": "DEC 2023 → JUN 2025",
+        "roles": [
+          "SOFTWARE ENGINEERING ASSOCIATE"
+        ],
+        "state": "complete",
+        "inspection": {
+          "title": "RECORD",
+          "items": [
+            "Amdocs",
+            "Software Engineering Associate",
+            "Dec 2023 – Jun 2025"
+          ]
+        }
+      },
+      {
+        "id": "exe-02",
+        "code": "EXE.02",
+        "periodStart": "JUL 2025",
+        "periodEnd": "AUG 2026",
+        "periodLabel": "JUL 2025 → AUG 2026",
+        "roles": [
+          "SOFTWARE DEVELOPER"
+        ],
+        "state": "complete",
+        "inspection": {
+          "title": "RECORD",
+          "items": [
+            "Amdocs",
+            "Software Developer",
+            "Jul 2025 – Aug 2026"
+          ]
+        }
+      },
+      {
+        "id": "exe-03",
+        "code": "EXE.03",
+        "periodStart": "SEP 2026",
+        "periodEnd": "PRESENT",
+        "periodLabel": "SEP 2026 → PRESENT",
+        "roles": [
+          "SOFTWARE ENGINEER",
+          "AI PLATFORM ENGINEER"
+        ],
+        "state": "active",
+        "stateLabel": "STATE / RUNNING",
+        "concurrentBranches": [
+          "SOFTWARE ENGINEERING",
+          "AI PLATFORM"
+        ],
+        "focus": [
+          "SOFTWARE DEVELOPMENT",
+          "AI SOLUTIONS",
+          "AGENTIC SOLUTIONS",
+          "SYSTEM INTEGRATION"
+        ],
+        "inspection": {
+          "title": "FOCUS",
+          "items": [
+            "Software engineering",
+            "AI / agentic solutions",
+            "Applications and systems",
+            "Platform engineering"
+          ]
+        }
+      }
+    ],
+    "earlyLog": {
+      "label": "PRE-PRODUCTION / EARLY LOG",
+      "organization": "Elliot Systems",
+      "entries": [
+        {
+          "id": "elliot-se-intern",
+          "role": "Software Engineer Internship",
+          "period": "Feb 2022 – Jul 2022"
+        },
+        {
+          "id": "elliot-java-intern",
+          "role": "Java Developer Intern",
+          "period": "Jul 2022 – Oct 2022"
+        }
+      ]
+    }
+  },
+  "history": {
+    "employment": [
+      {
+        "id": "amdocs-software-engineering-associate",
+        "kind": "employment",
+        "organization": "Amdocs",
+        "role": "Software Engineering Associate",
+        "period": "Dec 2023 – Jun 2025",
+        "source": "linkedin"
+      },
+      {
+        "id": "amdocs-software-developer",
+        "kind": "employment",
+        "organization": "Amdocs",
+        "role": "Software Developer",
+        "period": "Jul 2025 – Aug 2026",
+        "source": "manual"
+      },
+      {
+        "id": "amdocs-current",
+        "kind": "employment",
+        "organization": "Amdocs",
+        "role": "Software Engineer + AI Platform Engineer",
+        "roles": [
+          "Software Engineer",
+          "AI Platform Engineer"
+        ],
+        "period": "Sep 2026 – Present",
+        "source": "manual",
+        "notes": "Concurrent responsibilities under one Amdocs employment state. Began September 2026."
+      },
+      {
+        "id": "elliot-software-engineer-internship",
+        "kind": "internship",
+        "organization": "Elliot Systems",
+        "role": "Software Engineer Internship",
+        "period": "Feb 2022 – Jul 2022",
+        "source": "linkedin"
+      },
+      {
+        "id": "elliot-java-developer-intern",
+        "kind": "internship",
+        "organization": "Elliot Systems",
+        "role": "Java Developer Intern",
+        "period": "Jul 2022 – Oct 2022",
+        "source": "linkedin"
+      }
+    ],
+    "activity": [
+      {
+        "id": "mit-ncc-troop",
+        "kind": "volunteer",
+        "organization": "MIT NCC TROOP",
+        "role": "Volunteer",
+        "period": "2019 – Jun 2022",
+        "source": "linkedin"
+      },
+      {
+        "id": "codersera-mit-wpu",
+        "kind": "activity",
+        "organization": "CODERSERA MIT WPU",
+        "role": "Team Member",
+        "period": "Oct 2019 – 2020",
+        "source": "linkedin"
+      }
+    ]
+  },
+  "education": [
+    {
+      "id": "mit-wpu-btech",
+      "degree": "B.Tech",
+      "degreeFull": "Bachelor of Technology (B.Tech)",
+      "field": "Electronics and Communications Engineering",
+      "institution": "MIT World Peace University",
+      "period": "2019 – 2023",
+      "location": "Pune, India",
+      "cgpa": "9.02",
+      "activities": [
+        "Brainwave Robotics Workshop"
+      ],
+      "renderNow": false
+    }
+  ],
+  "navigation": [
+    {
+      "code": "00",
+      "id": "root",
+      "label": "ROOT",
+      "href": "#root",
+      "available": true
+    },
+    {
+      "code": "01",
+      "id": "identity",
+      "label": "IDENTITY",
+      "href": "#identity",
+      "available": true
+    },
+    {
+      "code": "02",
+      "id": "experience",
+      "label": "EXPERIENCE",
+      "href": "#experience",
+      "available": true
+    },
+    {
+      "code": "03",
+      "id": "playground",
+      "label": "PLAY",
+      "href": "#playground",
+      "available": true
+    },
+    {
+      "code": "04",
+      "id": "builds",
+      "label": "BUILDS",
+      "href": "#builds",
+      "available": false
+    },
+    {
+      "code": "05",
+      "id": "arsenal",
+      "label": "ARSENAL",
+      "href": "#arsenal",
+      "available": false
+    },
+    {
+      "code": "06",
+      "id": "uplink",
+      "label": "UPLINK",
+      "href": "#uplink",
+      "available": true
+    }
+  ],
+  "projects": [],
+  "skills": [],
+  "social": [
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/prakhar-singh-rajput-ragingscout97/"
+    }
+  ]
+}

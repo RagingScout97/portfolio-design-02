@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { availableNavigation, navigation } from "@/data/navigation";
+import type { NavItem } from "@/types/navigation";
 import {
   getHashModuleId,
   scrollToModule,
@@ -21,6 +21,8 @@ type SectionState = {
   code: string;
   label: string;
   progress: number;
+  /** All nav items (admin-editable), including unavailable ones. */
+  navigation: NavItem[];
   navigateTo: (id: string) => boolean;
 };
 
@@ -29,6 +31,7 @@ const SectionContext = createContext<SectionState>({
   code: "00",
   label: "ROOT",
   progress: 0,
+  navigation: [],
   navigateTo: () => false,
 });
 
@@ -37,6 +40,7 @@ export function useSectionState(): SectionState {
 }
 
 type SectionProviderProps = {
+  navigation: NavItem[];
   children: ReactNode;
 };
 
@@ -45,8 +49,11 @@ type SectionProviderProps = {
  * Updates React state only when the active section changes — not on every scroll tick.
  * Deep links: /#root | /#identity | /#experience
  */
-export function SectionProvider({ children }: SectionProviderProps) {
-  const sections = availableNavigation;
+export function SectionProvider({ navigation, children }: SectionProviderProps) {
+  const sections = useMemo(
+    () => navigation.filter((item) => item.available),
+    [navigation],
+  );
   const [activeId, setActiveId] = useState(sections[0]?.id ?? "root");
 
   const navigateTo = useCallback(
@@ -62,7 +69,7 @@ export function SectionProvider({ children }: SectionProviderProps) {
       }
       return ok;
     },
-    [],
+    [navigation],
   );
 
   useEffect(() => {
@@ -144,9 +151,10 @@ export function SectionProvider({ children }: SectionProviderProps) {
       code: current?.code ?? "00",
       label: current?.label ?? "ROOT",
       progress,
+      navigation,
       navigateTo,
     };
-  }, [activeId, navigateTo, sections]);
+  }, [activeId, navigateTo, navigation, sections]);
 
   return (
     <SectionContext.Provider value={value}>{children}</SectionContext.Provider>

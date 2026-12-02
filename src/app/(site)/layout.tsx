@@ -5,8 +5,9 @@ import { SystemChrome } from "@/components/system/SystemChrome";
 import { AssembleLayer } from "@/features/assemble/AssembleLayer";
 import { GlitchHover } from "@/features/glitch/GlitchHover";
 import { SectionProvider } from "@/features/system/SectionProvider";
+import { getContent } from "@/lib/content";
 
-import "./globals.css";
+import "../globals.css";
 
 const syne = Syne({
   variable: "--font-display",
@@ -28,14 +29,16 @@ export const metadata: Metadata = {
     "Software Engineer / AI Platform Engineer — experimental system interface portfolio.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { navigation } = await getContent();
+
   return (
     <html
       lang="en"
       className={`${syne.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="page-shell">
-        <SectionProvider>
+        <SectionProvider navigation={navigation}>
           <div className="page-guides" aria-hidden />
           <AssembleLayer />
           <GlitchHover />

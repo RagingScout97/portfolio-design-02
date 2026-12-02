@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# server (content API on the phone)
+/server/node_modules
+/server/data
+!.env.example

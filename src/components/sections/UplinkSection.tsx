@@ -1,11 +1,11 @@
 import { UplinkComposer } from "@/components/sections/UplinkComposer";
-import { profile } from "@/data/profile";
-import { social } from "@/data/social";
+import { getContent } from "@/lib/content";
 
 /**
- * 06 / UPLINK — contact. Only verified channels from src/data/social.ts.
+ * 06 / UPLINK — contact. Only verified channels from the content API (seeded from src/data/social.ts).
  */
-export function UplinkSection() {
+export async function UplinkSection() {
+  const { profile, social } = await getContent();
   const primary = social[0];
 
   return (

@@ -2,13 +2,14 @@ import { Hairline } from "@/components/system/Hairline";
 import { IndexLabel } from "@/components/system/IndexLabel";
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { ExecutionTrace } from "@/components/sections/ExecutionTrace";
-import { experienceContent } from "@/data/experience";
+import { getContent } from "@/lib/content";
 
 /**
  * 02 / EXPERIENCE — execution history module.
  * Not a résumé timeline.
  */
-export function ExperienceSection() {
+export async function ExperienceSection() {
+  const { experience: experienceContent } = await getContent();
   return (
     <section
       id="experience"

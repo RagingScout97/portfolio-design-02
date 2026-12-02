@@ -2,13 +2,14 @@ import { Hairline } from "@/components/system/Hairline";
 import { IndexLabel } from "@/components/system/IndexLabel";
 import { SystemLabel } from "@/components/system/SystemLabel";
 import { IdentityTrace } from "@/components/sections/IdentityTrace";
-import { identityContent } from "@/data/identity";
+import { getContent } from "@/lib/content";
 
 /**
  * 01 / IDENTITY — editorial system module after ROOT.
  * Not a traditional About section.
  */
-export function IdentitySection() {
+export async function IdentitySection() {
+  const { identity: identityContent } = await getContent();
   return (
     <section
       id="identity"
@@ -64,7 +65,7 @@ export function IdentitySection() {
           ))}
         </div>
 
-        <IdentityTrace />
+        <IdentityTrace trace={identityContent.trace} />
       </div>
 
       <footer className="identity-offline">
