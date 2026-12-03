@@ -591,3 +591,68 @@ textarea {
     transition: none !important;
   }
 }
+
+/* ─── Projects: import from GitHub ─────────────────────────── */
+.adm-gh {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.adm-gh--closed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 12px;
+}
+.adm-gh__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 12px;
+}
+.adm-gh__bar .adm-input {
+  width: auto;
+  flex: 0 1 14rem;
+}
+.adm-gh__forks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+.adm-gh__list {
+  max-height: 22rem;
+  overflow-y: auto;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.adm-gh__repo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.15rem 0.6rem;
+  align-items: baseline;
+  padding: 0.55rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 13px;
+}
+.adm-gh__repo.is-imported {
+  opacity: 0.55;
+  cursor: default;
+}
+.adm-gh__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.adm-gh__desc {
+  grid-column: 2 / -1;
+  font-size: 12px;
+}

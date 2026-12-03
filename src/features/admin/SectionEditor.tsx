@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, ApiError, type Issue, type VersionMeta } from "@/features/admin/api";
 import { FieldEditor } from "@/features/admin/FieldEditor";
+import { GithubImport } from "@/features/admin/GithubImport";
 import {
   jsonSchemaFor,
   prune,
@@ -11,6 +12,7 @@ import {
   validate,
   type SectionKey,
 } from "@/features/admin/schema";
+import { fallbackContent } from "@/lib/content";
 
 type Props = {
   section: SectionKey;
@@ -143,6 +145,15 @@ export function SectionEditor({ section, onSaved, onDirtyChange, onUnauthorized 
     }
   };
 
+  /** Replace the draft with the seed in src/data (not published until saved). */
+  const loadDefaults = () => {
+    if (!window.confirm("Replace the form with the site defaults (src/data)? Nothing is published until you save.")) return;
+    const seed = structuredClone(fallbackContent[section]);
+    setDraft(seed);
+    setJsonText(JSON.stringify(seed, null, 2));
+    setIssues([]);
+  };
+
   const meta = SECTION_LABELS[section];
 
   return (
@@ -165,6 +176,9 @@ export function SectionEditor({ section, onSaved, onDirtyChange, onUnauthorized 
               JSON
             </button>
           </div>
+          <button type="button" className="adm-btn" disabled={busy || loaded === null} onClick={loadDefaults}>
+            Load defaults
+          </button>
           <button type="button" className="adm-btn" onClick={toggleHistory}>
             {history ? "Hide history" : "History"}
           </button>
@@ -208,7 +222,10 @@ export function SectionEditor({ section, onSaved, onDirtyChange, onUnauthorized 
           {loaded === null ? (
             <p className="adm-muted">{busy ? "Loading…" : "Not loaded."}</p>
           ) : mode === "form" ? (
-            <FieldEditor schema={schema} value={draft} onChange={setDraft} path="" label={meta.label} errors={errors} />
+            <>
+              {section === "projects" && <GithubImport value={draft} onChange={setDraft} />}
+              <FieldEditor schema={schema} value={draft} onChange={setDraft} path="" label={meta.label} errors={errors} />
+            </>
           ) : (
             <textarea
               className="adm-input adm-input--code"

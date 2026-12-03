@@ -148,6 +148,8 @@ export const projectsSchema = z
       statement: text,
       tech: list(),
       href: href.optional(),
+      demo: href.optional(),
+      source: z.enum(["github", "manual"]).optional(),
     }),
   )
   .max(100);
