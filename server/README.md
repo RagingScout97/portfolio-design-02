@@ -40,3 +40,16 @@ Sections: `profile, identity, interests, experience, history, education, navigat
 - Failed logins are rate-limited per IP (`cf-connecting-ip`).
 - CORS and CSRF checks allow only `CORS_ORIGINS`. Links are restricted to http(s)/mailto/#/ paths.
 - Reset a password: `printf %s "$NEW" | npm run set-password -- admin`.
+
+## Backups
+
+Nightly (and 60 s after start): a SQLite copy in `data/backups/` (newest 14 kept) and a JSON
+export in `data/export/` — `content.json` (same shape as `seed/content.json`) and `history.json`
+(every saved version). No admin or session data is exported.
+
+If `BACKUP_HOOK` is set, it runs afterwards with the export dir as its argument. On the phone it is
+`deploy/termux/offsite-backup.sh`, which commits the export to a private GitHub repo using a
+repo-only deploy key (`~/projects/portfolio-api/offsite-key`).
+
+**Restore:** stop the API, move the DB aside, copy the backup's `content.json` to `seed/content.json`,
+start the API (an empty DB is seeded from it). Or copy a `data/backups/*.db` file over `DB_PATH`.

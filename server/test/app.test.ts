@@ -187,4 +187,24 @@ describe("backups", () => {
     const copy = new ContentStore(openDb(join(dir, "b", files[1]!)));
     assert.deepEqual(copy.getAll().sections, seed);
   });
+  it("exports content and history as restorable JSON", async () => {
+    const { mkdtempSync, readFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { exportJson } = await import("../src/backup.ts");
+    const dir = mkdtempSync(join(tmpdir(), "rs-export-"));
+    const db = openDb(":memory:");
+    const store = new ContentStore(db);
+    store.seed(seed);
+    store.save("skills", seed.skills, "admin", { note: "edit" });
+    exportJson(db, dir);
+    const content = JSON.parse(readFileSync(join(dir, "content.json"), "utf8"));
+    assert.deepEqual(content, seed);
+    const fresh = new ContentStore(openDb(":memory:"));
+    fresh.seed(content);
+    assert.deepEqual(fresh.getAll().sections, seed);
+    const history = JSON.parse(readFileSync(join(dir, "history.json"), "utf8"));
+    assert.equal(history.filter((h: { section: string }) => h.section === "skills").length, 2);
+    assert.ok(!readFileSync(join(dir, "history.json"), "utf8").includes("password"));
+  });
 });

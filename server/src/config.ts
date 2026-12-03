@@ -12,6 +12,8 @@ export type Config = {
   sessionTtlHours: number;
   revalidateUrl: string | undefined;
   revalidateSecret: string | undefined;
+  /** Executable run after each nightly backup with the JSON export dir as its argument (e.g. off-site push). */
+  backupHook: string | undefined;
 };
 
 const API_ROOT = resolve(import.meta.dirname, "..");
@@ -38,6 +40,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     sessionTtlHours: int(env.SESSION_TTL_HOURS, 168, "SESSION_TTL_HOURS"),
     revalidateUrl: env.SITE_REVALIDATE_URL || undefined,
     revalidateSecret: env.REVALIDATE_SECRET || undefined,
+    backupHook: env.BACKUP_HOOK || undefined,
   };
 }
 

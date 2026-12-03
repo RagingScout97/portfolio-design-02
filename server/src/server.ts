@@ -30,7 +30,7 @@ if (auth.ensureAdmin(config.adminUsername, config.adminPassword)) {
 }
 
 auth.purgeExpired();
-if (config.dbPath !== ":memory:") scheduleBackups(db, resolve(dirname(config.dbPath), "backups"));
+if (config.dbPath !== ":memory:") scheduleBackups(db, dirname(config.dbPath), config.backupHook);
 setInterval(() => auth.purgeExpired(), 3_600_000).unref();
 
 const app = createApp({
