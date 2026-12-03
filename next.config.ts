@@ -20,8 +20,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  // api.github.com: the admin's "Import from GitHub" (public repo list, read-only).
-  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} https://api.github.com`,
+  // api.github.com + raw.githubusercontent.com: the admin's "Import from GitHub" (repo list + portfolio.json, read-only).
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} https://api.github.com https://raw.githubusercontent.com`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

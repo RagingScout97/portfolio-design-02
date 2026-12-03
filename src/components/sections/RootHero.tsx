@@ -10,7 +10,10 @@ import { GraphCreature } from "@/features/creature/GraphCreature";
  * A graph creature beside the name (portrait graph parked in features/face for later).
  */
 export async function RootHero() {
-  const { profile } = await getContent();
+  const { profile, navigation } = await getContent();
+  // EXPLORE WORK opens once BUILDS has content (its nav item unlocks itself in getContent).
+  const buildsOpen = navigation.some((item) => item.id === "builds" && item.available);
+  const explore = profile.actions.explore;
   return (
     <section
       id="root"
@@ -43,11 +46,11 @@ export async function RootHero() {
 
       <div className="hero-actions">
         <SystemLink
-          locked={profile.actions.explore.locked}
-          lockedHint={profile.actions.explore.lockedHint}
-          href={profile.actions.explore.href}
+          locked={explore.locked && !buildsOpen}
+          lockedHint={explore.lockedHint}
+          href={explore.href ?? (buildsOpen ? "#builds" : undefined)}
         >
-          {profile.actions.explore.label}
+          {explore.label}
         </SystemLink>
         <SystemLink href={profile.actions.identity.href}>
           {profile.actions.identity.label}
@@ -57,7 +60,7 @@ export async function RootHero() {
       <a href={profile.nextSignal.href} className="hero-next group">
         <SystemLabel
           tone="dim"
-          className="transition-colors duration-150 group-hover:text-signal"
+          className="block transition-colors duration-150 group-hover:text-signal"
         >
           NEXT SIGNAL
         </SystemLabel>

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://www.ragingscout97.in/portfolio.schema.json",
+  "name": "Project name as shown on the site",
+  "year": "2026",
+  "statement": "One or two sentences: what it is and what is interesting about it.",
+  "tech": ["TypeScript", "React"],
+  "demo": "https://example.com",
+  "show": true
+}

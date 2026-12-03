@@ -1,0 +1,8 @@
+{
+  "$schema": "https://www.ragingscout97.in/portfolio.schema.json",
+  "name": "RAGINGSCOUT97 // System Interface",
+  "year": "2026",
+  "statement": "This portfolio: a living graph interface with an interactive cat, scroll-built sections, a mini game and an admin-editable content API.",
+  "tech": ["Next.js", "React", "TypeScript", "HTML5 Canvas", "Hono", "SQLite"],
+  "demo": "https://www.ragingscout97.in"
+}

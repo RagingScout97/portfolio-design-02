@@ -656,3 +656,11 @@ textarea {
   grid-column: 2 / -1;
   font-size: 12px;
 }
+.adm-pill--ok {
+  border-color: rgba(127, 207, 143, 0.45);
+  color: var(--ok);
+}
+.adm-pill--error {
+  border-color: rgba(224, 122, 90, 0.5);
+  color: var(--error);
+}

@@ -100,6 +100,35 @@ Why it's smooth:
 - Canvas is scaled for the screen's pixel ratio (capped at 2×). The loop stops when the canvas is off-screen (`IntersectionObserver`).
 - `prefers-reduced-motion` gets a single still frame.
 
+## Adding projects from GitHub (`portfolio.json`)
+
+Admin → Projects → **Import from GitHub** lists your public repos. Tick some and click **Add**, then
+**Save & publish**. **Sync imported** refreshes projects you've already added.
+
+To control how a repo shows on the site, copy [`templates/portfolio.json`](templates/portfolio.json)
+into the repo's root and edit it:
+
+```json
+{
+  "$schema": "https://www.ragingscout97.in/portfolio.schema.json",
+  "name": "Project name as shown on the site",
+  "year": "2026",
+  "statement": "One or two sentences: what it is and what is interesting about it.",
+  "tech": ["TypeScript", "React"],
+  "demo": "https://example.com",
+  "show": true
+}
+```
+
+- Every field is optional. Anything missing comes from GitHub: the repo name, its creation year,
+  description, language and topics, and its Website field.
+- `tech` names that match a skill in Admin → Skills light up in the Arsenal skill tree.
+- `"show": false` hides the repo from the import list.
+- The `$schema` line gives autocomplete and checks in VS Code.
+- The admin reads the file from the repo's default branch. A broken file is flagged in the import list.
+
+This repo's own [`portfolio.json`](portfolio.json) is a working example.
+
 ## Scripts
 
 Site (repo root):

@@ -1896,6 +1896,304 @@ main > section[id] {
   }
 }
 
+/* 05 / ARSENAL — skill tree */
+.skilltree {
+  --wire: rgba(232, 232, 227, 0.22);
+  --grow: 900ms;
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.skilltree__wires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.skilltree__wires path {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset var(--grow) var(--ease-system) var(--d, 0ms),
+    stroke var(--duration-fast) var(--ease-system);
+}
+
+.skilltree[data-grown] .skilltree__wires path {
+  stroke-dashoffset: 0;
+}
+
+.skilltree__wires path.is-active {
+  stroke: var(--signal);
+}
+
+.skilltree__dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--signal);
+  background: var(--background);
+  transform: rotate(45deg);
+  transition: background-color var(--duration-fast) var(--ease-system);
+}
+
+.skilltree__root,
+.skilltree__group {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.skilltree__root {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line-active, var(--line));
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.skilltree__root .skilltree__dot {
+  background: var(--signal);
+}
+
+.skilltree__group {
+  color: var(--foreground-muted);
+  background: var(--background);
+  padding-right: 0.4rem;
+  transition: color var(--duration-fast) var(--ease-system);
+}
+
+.skilltree__branch.is-active .skilltree__group {
+  color: var(--signal);
+}
+
+.skilltree__branch.is-active .skilltree__group .skilltree__dot {
+  background: var(--signal);
+}
+
+.skilltree__count {
+  color: var(--foreground-dim);
+}
+
+.skilltree__branches,
+.skilltree__leaves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Leaves hang off a trunk on the branch's left edge, each with a short stub. */
+.skilltree__leaves {
+  position: relative;
+  margin: 0.35rem 0 0 3px;
+  padding-left: 1.1rem;
+}
+
+.skilltree__leaves::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 1.05rem;
+  width: 1px;
+  background: var(--wire);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--grow) var(--ease-system) calc(var(--d, 0ms) + 350ms);
+}
+
+.skilltree[data-grown] .skilltree__leaves::before {
+  transform: scaleY(1);
+}
+
+.skilltree__branch.is-active .skilltree__leaves::before {
+  background: var(--signal);
+}
+
+.skilltree__leaf-row {
+  position: relative;
+  opacity: 0;
+  transform: translateX(-0.4rem);
+  transition:
+    opacity 420ms var(--ease-system),
+    transform 420ms var(--ease-system);
+  transition-delay: calc(500ms + var(--i, 0) * 28ms);
+}
+
+.skilltree[data-grown] .skilltree__leaf-row {
+  opacity: 1;
+  transform: none;
+}
+
+.skilltree__leaf-row::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 50%;
+  width: 0.8rem;
+  height: 1px;
+  background: var(--wire);
+}
+
+.skilltree__leaf {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-system),
+    opacity var(--duration-fast) var(--ease-system),
+    transform var(--duration-fast) var(--ease-system);
+}
+
+.skilltree__leaf:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.skilltree__used {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--foreground-dim);
+}
+
+/* While a leaf is traced: dim everything else, light the leaf and what it was used with. */
+.skilltree[data-active] .skilltree__leaf {
+  opacity: 0.35;
+}
+
+.skilltree[data-active] .skilltree__leaf.is-paired {
+  opacity: 0.85;
+}
+
+.skilltree[data-active] .skilltree__leaf.is-active {
+  opacity: 1;
+  color: var(--signal);
+  transform: translateX(0.25rem);
+}
+
+.skilltree__leaf.is-active .skilltree__used {
+  color: var(--signal);
+}
+
+.skilltree__detail {
+  justify-self: stretch;
+  text-align: center;
+  min-height: 1.5em;
+  margin: clamp(1.5rem, 4vh, 2.5rem) 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--foreground-muted);
+}
+
+.skilltree__detail-name {
+  color: var(--signal);
+}
+
+.skilltree__detail-hint {
+  color: var(--foreground-dim);
+}
+
+/* Wide: root on top, one column per branch, wires fan down from the root. */
+.skilltree[data-mode="wide"] {
+  display: grid;
+  justify-items: center;
+}
+
+.skilltree[data-mode="wide"] .skilltree__branches {
+  display: grid;
+  grid-template-columns: repeat(var(--branches), minmax(0, 1fr));
+  gap: 1.5rem clamp(0.75rem, 2vw, 1.75rem);
+  justify-self: stretch;
+  margin-top: clamp(3.5rem, 9vh, 5.5rem);
+}
+
+/* List: an indented file-tree, trunk down the left from the root. */
+.skilltree[data-mode="list"] .skilltree__branches {
+  position: relative;
+  margin: 0.4rem 0 0 calc(0.8rem + 3px);
+  padding-left: 1.1rem;
+}
+
+.skilltree[data-mode="list"] .skilltree__branches::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--wire);
+}
+
+.skilltree[data-mode="list"] .skilltree__branch {
+  position: relative;
+  padding-top: 1rem;
+}
+
+.skilltree[data-mode="list"] .skilltree__branch::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: calc(1rem + 0.5em);
+  width: 0.8rem;
+  height: 1px;
+  background: var(--wire);
+}
+
+.skilltree[data-mode="list"] .skilltree__branch:last-child::after {
+  /* stop the trunk at the last branch */
+  content: "";
+  position: absolute;
+  left: calc(-1.1rem - 1px);
+  top: calc(1rem + 0.5em + 1px);
+  bottom: 0;
+  width: 3px;
+  background: var(--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skilltree__wires path,
+  .skilltree__leaves::before,
+  .skilltree__leaf-row,
+  .skilltree__leaf {
+    transition: none;
+  }
+
+  .skilltree__wires path {
+    stroke-dashoffset: 0;
+  }
+
+  .skilltree__leaves::before {
+    transform: none;
+  }
+
+  .skilltree__leaf-row {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ─── 06 / UPLINK ──────────────────────────────────────────── */
 .uplink-section {
   min-height: 100dvh;
@@ -2249,34 +2547,6 @@ a.builds-row__link:hover .builds-row__arrow {
   transform: translate(0.2em, -0.2em);
 }
 
-.arsenal-graph {
-  display: block;
-  width: 100%;
-  height: clamp(360px, 54vh, 480px);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  touch-action: manipulation;
-}
-
-.arsenal-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem 2rem;
-  margin: 1.5rem 0 0;
-}
-
-.arsenal-list__group dt {
-  font-family: var(--font-system), ui-monospace, monospace;
-  font-size: 0.75rem;
-  color: var(--signal);
-}
-
-.arsenal-list__group dd {
-  margin: 0.35rem 0 0;
-  color: var(--foreground-muted);
-  line-height: 1.6;
-}
-
 @media (max-width: 640px) {
   .builds-row__link {
     grid-template-columns: 2.5rem minmax(0, 1fr);
@@ -2288,10 +2558,6 @@ a.builds-row__link:hover .builds-row__arrow {
     align-items: center;
     justify-content: space-between;
     padding-top: 0;
-  }
-
-  .arsenal-graph {
-    height: 660px;
   }
 }
 
