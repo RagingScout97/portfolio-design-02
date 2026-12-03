@@ -2094,3 +2094,211 @@ html.cat-ate-cursor,
 html.cat-ate-cursor * {
   cursor: none !important;
 }
+
+/* ─── 04 / BUILDS + 05 / ARSENAL ───────────────────────────── */
+.builds-section,
+.arsenal-section {
+  padding-block: clamp(1.25rem, 4vh, 3rem) clamp(3rem, 9vh, 6rem);
+}
+
+.builds-header,
+.arsenal-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: clamp(1.25rem, 4vh, 2.5rem);
+}
+
+.builds-code,
+.arsenal-code {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--foreground-dim);
+  user-select: none;
+}
+
+.builds-title,
+.arsenal-title {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+.builds-lede,
+.arsenal-lede {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+  color: var(--foreground-muted);
+}
+
+.builds-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.builds-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.builds-row__link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1.25rem 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--duration-med) var(--ease-system);
+}
+
+.builds-row__link::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--signal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--duration-med) var(--ease-system);
+}
+
+a.builds-row__link:hover,
+a.builds-row__link:focus-visible {
+  background: color-mix(in srgb, var(--signal) 5%, transparent);
+}
+
+a.builds-row__link:hover::before,
+a.builds-row__link:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.builds-row__index,
+.builds-row__year,
+.builds-row__chip {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--foreground-dim);
+}
+
+.builds-row__index {
+  padding-top: 0.45rem;
+}
+
+.builds-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.builds-row__name {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.builds-row__statement {
+  max-width: 44rem;
+  color: var(--foreground-muted);
+  line-height: 1.55;
+}
+
+.builds-row__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.builds-row__chip {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--line);
+  color: var(--foreground-muted);
+}
+
+.builds-row__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+}
+
+.builds-row__arrow {
+  color: var(--signal);
+  font-size: 1.25rem;
+  transition: transform var(--duration-med) var(--ease-system);
+}
+
+a.builds-row__link:hover .builds-row__arrow {
+  transform: translate(0.2em, -0.2em);
+}
+
+.arsenal-graph {
+  display: block;
+  width: 100%;
+  height: clamp(360px, 54vh, 480px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  touch-action: manipulation;
+}
+
+.arsenal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 1.5rem 0 0;
+}
+
+.arsenal-list__group dt {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--signal);
+}
+
+.arsenal-list__group dd {
+  margin: 0.35rem 0 0;
+  color: var(--foreground-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .builds-row__link {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .builds-row__meta {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0;
+  }
+
+  .arsenal-graph {
+    height: 660px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builds-row__link,
+  .builds-row__link::before,
+  .builds-row__arrow {
+    transition: none;
+  }
+}

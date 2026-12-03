@@ -36,7 +36,18 @@ export const fallbackContent: SiteContent = {
 
 function merge(sections: Partial<SiteContent> | undefined): SiteContent {
   // Section-by-section: anything the API has not got yet comes from src/data.
-  return { ...fallbackContent, ...sections };
+  const content = { ...fallbackContent, ...sections };
+  // BUILDS / ARSENAL unlock themselves once they have content (no separate toggle needed).
+  const hasContent: Record<string, boolean> = {
+    builds: content.projects.length > 0,
+    arsenal: content.skills.length > 0,
+  };
+  return {
+    ...content,
+    navigation: content.navigation.map((item) =>
+      item.id in hasContent ? { ...item, available: item.available || hasContent[item.id] } : item,
+    ),
+  };
 }
 
 /**
@@ -50,7 +61,7 @@ function merge(sections: Partial<SiteContent> | undefined): SiteContent {
  */
 export const getContent = cache(async (): Promise<SiteContent> => {
   const base = process.env.CONTENT_API_URL || (process.env.VERCEL ? DEFAULT_CONTENT_API_URL : undefined);
-  if (!base) return fallbackContent;
+  if (!base) return merge(undefined);
 
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/api/content`, {
@@ -66,6 +77,6 @@ export const getContent = cache(async (): Promise<SiteContent> => {
       process.env.NEXT_PHASE === "phase-production-build";
     if (!tolerant) throw err;
     console.warn(`[content] using src/data fallback: ${String(err)}`);
-    return fallbackContent;
+    return merge(undefined);
   }
 });
