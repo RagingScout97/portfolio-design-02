@@ -246,7 +246,9 @@ function ObjectField({ schema, value, onChange, path, label, optional, errors }:
     );
   }
 
-  const body = Object.entries(schema.properties ?? {}).map(([key, prop]) => (
+  // `id` is an internal key: hidden here and generated from the name/label on save (fillIds).
+  const fields = Object.entries(schema.properties ?? {}).filter(([key, prop]) => !(key === "id" && prop.type === "string"));
+  const body = fields.map(([key, prop]) => (
     <FieldEditor
       key={key}
       schema={prop}

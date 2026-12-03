@@ -79,6 +79,47 @@ export function prune(value: unknown, schema: JsonSchema): unknown {
   return value;
 }
 
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^[-_]+|-+$/g, "")
+    .slice(0, 72);
+
+const ID_SOURCES = ["label", "name", "title", "role", "degree", "organization"];
+
+/**
+ * Gives every list item that needs an `id` one, derived from its label/name, so the admin never
+ * has to ask for it. Existing ids are kept (they are stable keys); only blank ones are filled.
+ */
+export function fillIds(value: unknown, schema: JsonSchema): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map((v) => (schema.items ? fillIds(v, schema.items) : v));
+    if (schema.items?.properties?.id?.type !== "string") return items;
+    const taken = new Set(items.map((v) => (v as Record<string, unknown>)?.id).filter((id) => typeof id === "string" && id));
+    return items.map((item, i) => {
+      if (!item || typeof item !== "object") return item;
+      const obj = item as Record<string, unknown>;
+      if (typeof obj.id === "string" && obj.id) return obj;
+      const source = ID_SOURCES.map((k) => obj[k]).find((v): v is string => typeof v === "string" && !!v.trim());
+      const base = slugify(source ?? "") || `item-${i + 1}`;
+      let id = base;
+      for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+      taken.add(id);
+      return { ...obj, id };
+    });
+  }
+  if (value && typeof value === "object" && schema.type === "object" && !isRecord(schema)) {
+    const out: Record<string, unknown> = {};
+    for (const [key, v] of Object.entries(value)) {
+      const prop = schema.properties?.[key];
+      out[key] = prop ? fillIds(v, prop) : v;
+    }
+    return out;
+  }
+  return value;
+}
+
 export function validate(section: SectionKey, value: unknown) {
   const result = sectionSchemas[section].safeParse(value);
   if (result.success) return { ok: true as const, data: result.data, issues: [] };

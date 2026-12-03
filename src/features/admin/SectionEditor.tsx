@@ -6,6 +6,7 @@ import { api, ApiError, type Issue, type VersionMeta } from "@/features/admin/ap
 import { FieldEditor } from "@/features/admin/FieldEditor";
 import { GithubImport } from "@/features/admin/GithubImport";
 import {
+  fillIds,
   jsonSchemaFor,
   prune,
   SECTION_LABELS,
@@ -91,7 +92,7 @@ export function SectionEditor({ section, onSaved, onDirtyChange, onUnauthorized 
         return setNotice({ tone: "error", text: "JSON is not valid." });
       }
     }
-    const cleaned = prune(value, schema);
+    const cleaned = fillIds(prune(value, schema), schema);
     const check = validate(section, cleaned);
     if (!check.ok) {
       setIssues(check.issues);
