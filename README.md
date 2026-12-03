@@ -22,15 +22,15 @@ data can be edited from the admin, and changes go live within seconds without a 
 
 ### Website: `src/`
 
-| Tech | Used for |
-|------|----------|
-| **Next.js 16** (App Router, Turbopack) | Pages, server rendering, caching, the `/api/revalidate` route |
-| **React 19** | UI components (server components fetch content, client components handle interaction) |
-| **TypeScript** | Everything, in strict mode |
-| **Tailwind CSS 4** + CSS variables | Layout and design tokens (colours, fonts) in `globals.css` |
-| **Canvas 2D API** (no libraries) | All animations: the graph cat, the scroll "assemble" effect, the untangle game |
-| **next/font** (Syne, IBM Plex Mono) | Display and monospace type, self-hosted |
-| **zod 4** | Validates content (shared with the API and the admin form) |
+| Tech                                   | Used for                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Next.js 16** (App Router, Turbopack) | Pages, server rendering, caching, the `/api/revalidate` route                         |
+| **React 19**                           | UI components (server components fetch content, client components handle interaction) |
+| **TypeScript**                         | Everything, in strict mode                                                            |
+| **Tailwind CSS 4** + CSS variables     | Layout and design tokens (colours, fonts) in `globals.css`                            |
+| **Canvas 2D API** (no libraries)       | All animations: the graph cat, the scroll "assemble" effect, the untangle game        |
+| **next/font** (Syne, IBM Plex Mono)    | Display and monospace type, self-hosted                                               |
+| **zod 4**                              | Validates content (shared with the API and the admin form)                            |
 
 Main folders:
 
@@ -54,26 +54,26 @@ and conflict protection if the same section is edited in two tabs.
 
 ### Content API: `server/`
 
-| Tech | Used for |
-|------|----------|
-| **Node.js 24** | Runtime. Runs `.ts` files directly, with no build step |
-| **Hono** | Small, fast HTTP framework: routes, CORS, CSRF, secure headers |
-| **node:sqlite** (built into Node) | Database. One file, no separate DB server |
-| **zod 4** | Validates every save against the content schemas |
-| **scrypt** (`node:crypto`) | Password hashing. Sessions use httpOnly cookies with hashed tokens |
+| Tech                              | Used for                                                           |
+| --------------------------------- | ------------------------------------------------------------------ |
+| **Node.js 24**                    | Runtime. Runs `.ts` files directly, with no build step             |
+| **Hono**                          | Small, fast HTTP framework: routes, CORS, CSRF, secure headers     |
+| **node:sqlite** (built into Node) | Database. One file, no separate DB server                          |
+| **zod 4**                         | Validates every save against the content schemas                   |
+| **scrypt** (`node:crypto`)        | Password hashing. Sessions use httpOnly cookies with hashed tokens |
 
 Content is stored as versioned JSON per section, and every save keeps the previous version.
 See [server/README.md](server/README.md) for endpoints, security and backups.
 
 ### Hosting and infrastructure (all free)
 
-| Service | Used for |
-|---------|----------|
-| **Vercel** | Hosts the Next.js site and admin. Every push to `main` auto-deploys |
-| **Samsung phone + Termux** | Runs the content API 24/7 (supervisor script, auto-start on boot) |
-| **Cloudflare Tunnel** | Gives the phone a public HTTPS address without a static IP or open ports |
-| **Cloudflare DNS** | DNS for `ragingscout97.in` (domain registered at GoDaddy) |
-| **GitHub** | Code. The phone also pushes nightly content backups to a private repo |
+| Service                    | Used for                                                                 |
+| -------------------------- | ------------------------------------------------------------------------ |
+| **Vercel**                 | Hosts the Next.js site and admin. Every push to `main` auto-deploys      |
+| **Samsung phone + Termux** | Runs the content API 24/7 (supervisor script, auto-start on boot)        |
+| **Cloudflare Tunnel**      | Gives the phone a public HTTPS address without a static IP or open ports |
+| **Cloudflare DNS**         | DNS for `ragingscout97.in` (domain registered at GoDaddy)                |
+| **GitHub**                 | Code. The phone also pushes nightly content backups to a private repo    |
 
 ### How an edit reaches the site
 
