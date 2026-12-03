@@ -38,6 +38,7 @@ export function GraphCreature({ className }: { className?: string }) {
     const signal = css.getPropertyValue("--signal").trim() || "#5ec8c5";
     const bg = css.getPropertyValue("--background").trim() || "#050505";
     const mono = css.getPropertyValue("--font-system").trim() || "monospace";
+    const hurtInk = css.getPropertyValue("--error").trim() || "#c45a3a";
 
     const A = buildAnatomy();
     const brain = createBehavior();
@@ -88,7 +89,7 @@ export function GraphCreature({ className }: { className?: string }) {
       const sx = 1 + pose.squish * 0.12;
       const sy = 1 - pose.squish * 0.15;
       const scale = R * (1 - pose.shrink - pose.recoil * 0.05);
-      const jitter = pose.purr > 0.2 ? pose.purr * 0.9 : 0;
+      const jitter = (pose.purr > 0.2 ? pose.purr * 0.9 : 0) + pose.shake;
       const ox = cx + pose.leanX + (Math.random() - 0.5) * jitter;
       const oy = cy + Math.sin(t * 1.3) * 5 + pose.leanY - pose.recoil * R * 0.1 + (Math.random() - 0.5) * jitter;
       const cr = Math.cos(pose.roll);
@@ -229,9 +230,10 @@ export function GraphCreature({ className }: { className?: string }) {
       for (let k = 1; k < n; k++) ctx.lineTo(x[start + k], y[start + k]);
       if (closed) ctx.closePath();
     };
-    const arrow = (px: number, py: number, s: number) => {
+    const arrow = (px: number, py: number, s: number, rot = 0) => {
       ctx.save();
       ctx.translate(px, py);
+      ctx.rotate(rot);
       ctx.scale(s, s);
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -251,17 +253,40 @@ export function GraphCreature({ className }: { className?: string }) {
       ctx.restore();
     };
 
+    /** 1 when a run of nodes sits at home, 0 when scattered (fly-in, shockwave). */
+    const settled = (start: number, n: number) => {
+      let d = 0;
+      for (let k = 0; k < n; k++) d += Math.abs(x[start + k] - hx[start + k]) + Math.abs(y[start + k] - hy[start + k]);
+      return clamp01(1 - (d / n - 4) / 24);
+    };
+
     const draw = (pose: Pose, now: number, tetherCount: number) => {
       ctx.clearRect(0, 0, width, height);
       const t = now * 0.001;
       const f = pose.face;
 
       // Tail (behind everything).
+      const tailIn = settled(A.tail, TAIL_N);
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.4;
-      ctx.globalAlpha = 0.8;
+      ctx.globalAlpha = 0.8 * tailIn;
       strokeRun(A.tail, TAIL_N, false);
       ctx.stroke();
+      if (pose.bristle > 0.1) {
+        // Puffed tail: fur spikes along it.
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = 1; k < TAIL_N; k++) {
+          const i = A.tail + k;
+          const dx = x[i] - x[i - 1];
+          const dy = y[i] - y[i - 1];
+          const len = Math.hypot(dx, dy) || 1;
+          const spike = pose.bristle * (5 + (k % 2) * 3);
+          ctx.moveTo(x[i] - (dy / len) * spike, y[i] + (dx / len) * spike);
+          ctx.lineTo(x[i] + (dy / len) * spike, y[i] - (dx / len) * spike);
+        }
+        ctx.stroke();
+      }
       ctx.fillStyle = ink;
       ctx.beginPath();
       for (let k = 0; k < TAIL_N; k++) ctx.rect(x[A.tail + k] - 1.2, y[A.tail + k] - 1.2, 2.4, 2.4);
@@ -322,12 +347,13 @@ export function GraphCreature({ className }: { className?: string }) {
       ctx.lineWidth = 1.1;
       ctx.globalAlpha = 0.85;
       for (const start of A.ears) {
+        ctx.globalAlpha = 0.85 * settled(start, A.sizes.ear);
         strokeRun(start, A.sizes.ear, false);
         ctx.stroke();
       }
       ctx.lineWidth = 0.8;
-      ctx.globalAlpha = 0.7;
       for (const start of A.whiskers) {
+        ctx.globalAlpha = 0.7 * settled(start, A.sizes.whisker);
         strokeRun(start, A.sizes.whisker, false);
         ctx.stroke();
       }
@@ -352,6 +378,7 @@ export function GraphCreature({ className }: { className?: string }) {
       ctx.globalAlpha = 0.95;
       for (let e = 0; e < 2; e++) {
         const plainEye = Math.max(0, 1 - f.happy[e] - f.squeeze[e] - f.sleep);
+        ctx.globalAlpha = 0.95 * settled(A.eyes[e], A.sizes.eye);
         strokeRun(A.eyes[e], A.sizes.eye, plainEye > 0.5);
         ctx.stroke();
         // Only fill the iris once its nodes have settled (not mid fly-in / scatter).
@@ -360,8 +387,8 @@ export function GraphCreature({ className }: { className?: string }) {
           const i = A.irises[e] + k;
           spread += Math.abs(x[i] - hx[i]) + Math.abs(y[i] - hy[i]);
         }
-        const settled = clamp01(1 - (spread / A.sizes.iris - 4) / 20);
-        const irisVis = Math.min(1, f.open[e]) * plainEye * settled;
+        const irisSettled = clamp01(1 - (spread / A.sizes.iris - 4) / 20);
+        const irisVis = Math.min(1, f.open[e]) * plainEye * irisSettled;
         if (irisVis < 0.15) continue;
         ctx.fillStyle = ink;
         ctx.globalAlpha = 0.92 * irisVis;
@@ -380,14 +407,61 @@ export function GraphCreature({ className }: { className?: string }) {
         ctx.globalAlpha = 0.95;
       }
 
-      // Nose + mouth.
+      // Nose + mouth. The nose only fills once settled (a stretched triangle mid fly-in looks broken).
+      let noseSpread = 0;
+      for (let k = 0; k < 3; k++) noseSpread += Math.abs(x[A.nose + k] - hx[A.nose + k]) + Math.abs(y[A.nose + k] - hy[A.nose + k]);
       ctx.fillStyle = ink;
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 0.95 * clamp01(1 - (noseSpread / 3 - 3) / 12);
       strokeRun(A.nose, 3, true);
       ctx.fill();
+      const mouthIn = settled(A.mouth, A.sizes.mouth);
+      ctx.globalAlpha = 0.95 * mouthIn;
       ctx.lineWidth = 1.4;
       strokeRun(A.mouth, A.sizes.mouth, f.mouthOpen > 0.4 || f.chew > 0.4);
       ctx.stroke();
+      const [mx, my] = centre(A.mouth, A.sizes.mouth, x, y);
+
+      // Fangs (hiss / attack).
+      if (pose.fangs > 0.05) {
+        ctx.fillStyle = ink;
+        ctx.globalAlpha = pose.fangs * mouthIn;
+        const fl = R * 0.07 * pose.fangs;
+        for (const side of [-1, 1]) {
+          const fx = mx + side * R * 0.055;
+          const fy = my - R * 0.035;
+          ctx.beginPath();
+          ctx.moveTo(fx - R * 0.018, fy);
+          ctx.lineTo(fx + R * 0.018, fy);
+          ctx.lineTo(fx, fy + fl);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // Blep: a little tongue.
+      if (pose.tongue > 0.05) {
+        ctx.fillStyle = signal;
+        ctx.globalAlpha = 0.9 * mouthIn;
+        ctx.beginPath();
+        ctx.ellipse(mx, my + R * 0.03 + R * 0.04 * pose.tongue, R * 0.035, R * 0.05 * pose.tongue, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Angry brows: slanted down toward the nose.
+      if (pose.angry > 0.05) {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = pose.angry;
+        for (let e = 0; e < 2; e++) {
+          const side = e === 0 ? -1 : 1;
+          const [ex, ey] = centre(A.eyes[e], A.sizes.eye, x, y);
+          const top = ey - R * EYE_H * 1.15;
+          ctx.beginPath();
+          ctx.moveTo(ex + side * R * 0.2, top - R * 0.06 * pose.angry);
+          ctx.lineTo(ex - side * R * 0.17, top + R * 0.07 * pose.angry);
+          ctx.stroke();
+        }
+      }
 
       // Tear from a poked eye.
       if (pose.tear) {
@@ -402,6 +476,58 @@ export function GraphCreature({ className }: { className?: string }) {
         ctx.quadraticCurveTo(tx + 4, ty, tx, ty + 3);
         ctx.quadraticCurveTo(tx - 4, ty, tx, ty - 6);
         ctx.fill();
+      }
+
+      // Hearts rising when she's blissed out from petting.
+      if (pose.hearts) {
+        ctx.strokeStyle = signal;
+        ctx.lineWidth = 1.2;
+        for (let k = 0; k < 3; k++) {
+          const p = (t * 0.5 + k / 3) % 1;
+          const hxp = cx + R * (-0.5 + k * 0.5) + Math.sin(t * 2 + k) * 6;
+          const hyp = cy - R * (1.05 + p * 0.7);
+          const sz = 5 + k;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(hxp, hyp + sz * 0.9);
+          ctx.bezierCurveTo(hxp - sz * 1.4, hyp - sz * 0.2, hxp - sz * 0.6, hyp - sz * 1.1, hxp, hyp - sz * 0.3);
+          ctx.bezierCurveTo(hxp + sz * 0.6, hyp - sz * 1.1, hxp + sz * 1.4, hyp - sz * 0.2, hxp, hyp + sz * 0.9);
+          ctx.stroke();
+        }
+      }
+
+      // Bite / claw marks where she attacked the cursor.
+      for (const m of pose.marks) {
+        const life = 1 - m.age / 1100;
+        if (life <= 0) continue;
+        ctx.strokeStyle = hurtInk;
+        ctx.fillStyle = hurtInk;
+        ctx.globalAlpha = Math.min(1, life * 1.6);
+        if (m.kind === "claw") {
+          const grow = Math.min(1, m.age / 110);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let k = -1; k <= 1; k++) {
+            const ox = k * 9;
+            ctx.moveTo(m.x - 16 + ox, m.y - 18);
+            ctx.lineTo(m.x - 16 + ox + 30 * grow, m.y - 18 + 34 * grow);
+          }
+          ctx.stroke();
+        } else {
+          // Two rows of little teeth around the bite point.
+          for (const row of [-1, 1]) {
+            for (let k = -2; k <= 2; k++) {
+              const tx = m.x + k * 6;
+              const ty = m.y + row * (9 - Math.abs(k));
+              ctx.beginPath();
+              ctx.moveTo(tx - 2.5, ty);
+              ctx.lineTo(tx + 2.5, ty);
+              ctx.lineTo(tx, ty - row * 5);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        }
       }
 
       // Sleepy z's.
@@ -447,7 +573,7 @@ export function GraphCreature({ className }: { className?: string }) {
         ctx.stroke();
       }
 
-      if (pose.fakeCursor) arrow(pose.fakeCursor.x, pose.fakeCursor.y, pose.fakeCursor.scale);
+      if (pose.fakeCursor) arrow(pose.fakeCursor.x, pose.fakeCursor.y, pose.fakeCursor.scale, pose.fakeCursor.rot);
 
       ctx.globalAlpha = 0.55;
       ctx.fillStyle = ink;

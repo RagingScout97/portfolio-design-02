@@ -34,18 +34,48 @@ export type Pose = {
   tear: { side: 0 | 1; age: number } | null;
   zzz: boolean;
   tail: { up: number; swish: number; curl: number; speed: number };
-  fakeCursor: { x: number; y: number; scale: number } | null;
+  fakeCursor: { x: number; y: number; scale: number; rot: number } | null;
   hideCursor: boolean;
   petting: boolean;
   eating: boolean;
+  /** 0..1: angry brows, slit pupils. */
+  angry: number;
+  fangs: number;
+  tongue: number;
+  /** 0..1: puffed-up tail. */
+  bristle: number;
+  /** px of trembling. */
+  shake: number;
+  hearts: boolean;
+  /** Bite / claw marks left where the cursor was attacked. */
+  marks: { kind: "bite" | "claw"; x: number; y: number; age: number }[];
 };
 
-type ActKind = "ow" | "boop" | "flick" | "surprised" | "startle" | "sulk" | "dizzy" | "yawn";
+type ActKind =
+  | "ow"
+  | "boop"
+  | "flick"
+  | "surprised"
+  | "startle"
+  | "sulk"
+  | "dizzy"
+  | "yawn"
+  | "hiss" // anger: warn …
+  | "attack" // … lunge, bite + claw …
+  | "huff" // … then hmph
+  | "tilt" // idle fidgets
+  | "blep"
+  | "look";
 type Act = { kind: ActKind; start: number; until: number; side: 0 | 1; fired: boolean };
 type EatPhase = "none" | "hungry" | "chomp" | "chew" | "spit";
 
 const SLEEPY_MS = 6000;
 const ASLEEP_MS = 20000;
+const MARK_MS = 1100;
+const HURT_MS = 750;
+
+/** How much each kind of rough handling annoys her (anger >= 1 means attack). */
+const ANNOY = { eye: 0.45, nose: 0.12, ear: 0.15, body: 0.22, spam: 0.5, well: 0.35, scribble: 0.012 };
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -75,6 +105,10 @@ export function createBehavior() {
   const flick: [number, number] = [0, 0];
   const whisker: [number, number] = [0, 0];
   let tear: { side: 0 | 1; start: number } | null = null;
+  let anger = 0;
+  let nextIdle = 4000;
+  const marks: { kind: "bite" | "claw"; x: number; y: number; t: number }[] = [];
+  let hurt: { t0: number; x: number; y: number; dx: number; dy: number } | null = null;
 
   // Springs / impulses
   let squish = 0;
@@ -107,6 +141,12 @@ export function createBehavior() {
     tailSpeed: 2,
     lookX: 0,
     lookY: 0,
+    angry: 0,
+    fangs: 0,
+    tongue: 0,
+    bristle: 0,
+    tilt: 0,
+    slit: 0,
   };
 
   const startAct = (kind: ActKind, now: number, ms: number, side: 0 | 1 = 0) => {
@@ -126,14 +166,27 @@ export function createBehavior() {
     clicks.push(now);
     while (clicks.length && now - clicks[0] > 2500) clicks.shift();
     if (asleep) return wake(now);
+    const current: Act | null = act;
+    if (current && (current.kind === "hiss" || current.kind === "attack")) return; // mid-attack: ignore
+    if (current?.kind === "sulk") anger += ANNOY.spam * 0.5;
     if (act?.kind === "sulk") {
       act.until = Math.max(act.until, now + 1500); // poking a sulking cat: she sulks longer
       return;
     }
     if (clicks.length >= 5) {
       clicks.length = 0;
+      anger += ANNOY.spam;
       return startAct("sulk", now, 3800);
     }
+    anger += region.startsWith("eye")
+      ? ANNOY.eye
+      : region === "nose"
+        ? ANNOY.nose
+        : region.startsWith("ear")
+          ? ANNOY.ear
+          : region === "body"
+            ? ANNOY.body
+            : 0;
     switch (region) {
       case "eye-0":
       case "eye-1": {
@@ -169,6 +222,7 @@ export function createBehavior() {
   /** Called when a press-and-hold (gravity well) is released. */
   function released(now: number) {
     lastActivity = now;
+    anger += ANNOY.well;
     startAct("dizzy", now, 2200);
   }
 
@@ -180,8 +234,33 @@ export function createBehavior() {
       if (asleep && eat.phase === "none") wake(now);
       lastActivity = now;
     }
-    if (act && now > act.until) act = null;
+    if (act && now > act.until) {
+      const ended: Act = act;
+      act = null;
+      // Anger plays out as a chain: hiss, attack, huff.
+      if (ended.kind === "hiss") startAct("attack", now, 650);
+      else if (ended.kind === "attack") startAct("huff", now, 1700);
+    }
     const idle = now - lastActivity;
+
+    // Anger: rough handling builds it; time and petting cool it down.
+    if (inp.active && dist < inp.R && inp.speed > 22) anger += ANNOY.scribble;
+    anger = Math.max(0, anger - 0.0025);
+    const calm: Act | null = act;
+    const fightingNow = calm !== null && (calm.kind === "hiss" || calm.kind === "attack" || calm.kind === "huff");
+    if (anger >= 1 && eat.phase === "none" && !asleep && !fightingNow) {
+      startAct("hiss", now, 800);
+      anger = 0.3;
+    }
+
+    // Idle fidgets now and then while she's just watching.
+    if (!act && !asleep && eat.phase === "none" && petLevel < 0.2 && now > nextIdle) {
+      const pick = Math.random();
+      if (pick < 0.4) startAct("tilt", now, 1400, Math.random() < 0.5 ? 0 : 1);
+      else if (pick < 0.7) startAct("blep", now, 1600);
+      else startAct("look", now, 1800);
+      nextIdle = now + 5000 + Math.random() * 6000;
+    }
     if (!asleep && idle > ASLEEP_MS && !act && eat.phase === "none") {
       asleep = true;
       nextYawn = now + 5000;
@@ -202,6 +281,7 @@ export function createBehavior() {
     }
     while (reversals.length && now - reversals[0] > 1600) reversals.shift();
     const busy: Act | null = act;
+    if (inHead && reversals.length >= 2) anger = Math.max(0, anger - 0.01); // petting calms her
     const petting =
       inHead && reversals.length >= 2 && eat.phase === "none" && (!busy || busy.kind === "flick");
     petLevel = clamp(petLevel + (petting ? 0.014 : -0.004));
@@ -239,6 +319,7 @@ export function createBehavior() {
           x: lerp(eat.fromX, inp.mouthX, p),
           y: lerp(eat.fromY, inp.mouthY, p),
           scale: 1 - p * 0.75,
+          rot: 0,
         };
         hideCursor = true;
         if (p >= 1) {
@@ -265,6 +346,7 @@ export function createBehavior() {
           x: lerp(inp.mouthX, tx, e),
           y: lerp(inp.mouthY, ty, e) - Math.sin(p * Math.PI) * 50,
           scale: 0.25 + 0.75 * p,
+          rot: (1 - p) * 6,
         };
         hideCursor = p < 1;
         if (p >= 1) {
@@ -274,6 +356,41 @@ export function createBehavior() {
           fakeCursor = null;
         }
         break;
+      }
+    }
+
+    // ── Attack: lunge, then bite + claw whatever is in reach ──
+    const fighting: Act | null = act;
+    if (fighting && fighting.kind === "attack" && !fighting.fired && now - fighting.start > 260) {
+      fighting.fired = true;
+      squish = 0.9;
+      if (inp.active && dist < inp.R * 2.4) {
+        marks.push({ kind: "bite", x: inp.x, y: inp.y, t: now });
+        marks.push({ kind: "claw", x: inp.x + 10, y: inp.y - 6, t: now + 120 });
+        const len = dist || 1;
+        hurt = { t0: now, x: inp.x, y: inp.y, dx: (inp.x - inp.cx) / len, dy: (inp.y - inp.cy) / len };
+      } else {
+        const reachX = inp.active ? inp.x : inp.cx + inp.R * 1.5;
+        marks.push({ kind: "claw", x: lerp(inp.cx, reachX, 0.6), y: inp.cy, t: now });
+      }
+    }
+    while (marks.length && now - marks[0].t > MARK_MS) marks.shift();
+    if (hurt) {
+      const p = (now - hurt.t0) / HURT_MS;
+      if (p >= 1) hurt = null;
+      else {
+        // The bitten cursor gets knocked away, spinning, then drifts back to you.
+        const back = clamp((p - 0.55) / 0.45);
+        const out = Math.sin(clamp(p * 1.4) * Math.PI * 0.5) * 110 * (1 - back);
+        const bx = lerp(hurt.x, inp.active ? inp.x : hurt.x, back);
+        const by = lerp(hurt.y, inp.active ? inp.y : hurt.y, back);
+        fakeCursor = {
+          x: bx + hurt.dx * out + Math.sin(now * 0.08) * 3 * (1 - p),
+          y: by + hurt.dy * out,
+          scale: 1 - Math.sin(p * Math.PI) * 0.25,
+          rot: p < 0.55 ? p * 9 : 9 * 0.55 * (1 - back),
+        };
+        hideCursor = true;
       }
     }
 
@@ -331,6 +448,12 @@ export function createBehavior() {
       tailSpeed: 2,
       lookX: nx,
       lookY: ny,
+      angry: Math.min(0.6, anger * 0.6), // simmering anger shows in the brows
+      fangs: 0,
+      tongue: 0,
+      bristle: 0,
+      tilt: 0,
+      slit: 0,
     };
     let mood = "curious";
     let spin = 0;
@@ -423,6 +546,72 @@ export function createBehavior() {
           g.open = [0.9, 0.9];
           g.joy = 0;
           break;
+        case "hiss":
+          mood = "hiss";
+          g.angry = 1;
+          g.slit = 1;
+          g.pupil = 0.8;
+          g.earFlat = 1;
+          g.droop = 0.4;
+          g.mouthOpen = 0.75;
+          g.fangs = 1;
+          g.joy = 0;
+          g.frown = 1;
+          g.bristle = 1;
+          g.tailUp = 1;
+          g.tailSwish = 0.8;
+          g.tailSpeed = 12;
+          g.leanX = -(inp.x - inp.cx) * 0.03; // rears back before striking
+          break;
+        case "attack": {
+          mood = "attack";
+          g.angry = 1;
+          g.slit = 1;
+          g.earFlat = 1;
+          g.fangs = 1;
+          g.bristle = 1;
+          g.joy = 0;
+          g.frown = 1;
+          g.mouthOpen = p < 0.4 ? 1.4 : 0.15; // gape, then chomp
+          g.tailSwish = 0.9;
+          g.tailSpeed = 14;
+          if (inp.active) {
+            const k = p < 0.45 ? 0.55 : 0.2;
+            g.leanX = clamp((inp.x - inp.cx) * k, -inp.R * 0.5, inp.R * 0.5);
+            g.leanY = clamp((inp.y - inp.cy) * k, -inp.R * 0.4, inp.R * 0.4);
+          }
+          break;
+        }
+        case "huff": {
+          mood = "hmph";
+          const away = nx >= 0 ? -1 : 1;
+          g.yawOffset = away * 0.6;
+          g.angry = 0.6;
+          g.open = [0.5, 0.5];
+          g.earFlat = 0.6;
+          g.frown = 0.7;
+          g.joy = 0;
+          g.bristle = 0.4;
+          g.tailSwish = 0.6;
+          g.tailSpeed = 6;
+          g.lookX = -away;
+          break;
+        }
+        case "tilt":
+          mood = "?";
+          g.tilt = act.side === 0 ? -0.2 : 0.2;
+          g.pupil = 1.15;
+          break;
+        case "blep":
+          mood = "blep";
+          g.tongue = Math.sin(clamp(p * 1.25) * Math.PI);
+          g.joy = 0.1;
+          break;
+        case "look":
+          mood = "curious";
+          g.lookX = Math.sin(p * Math.PI * 2) * 1.1;
+          g.lookY = -0.3 * Math.sin(p * Math.PI);
+          break;
         case "yawn": {
           mood = "yawn";
           const k = Math.sin(clamp(p) * Math.PI);
@@ -480,6 +669,7 @@ export function createBehavior() {
     for (const key of [
       "sleep", "pupil", "joy", "mouthOpen", "chew", "frown", "earFlat", "droop", "yawOffset",
       "leanX", "leanY", "blush", "purr", "shrink", "tailUp", "tailSwish", "tailCurl", "tailSpeed",
+      "angry", "fangs", "tongue", "bristle", "tilt", "slit",
     ] as const) {
       s[key] += (g[key] - s[key]) * k;
     }
@@ -500,6 +690,8 @@ export function createBehavior() {
     }
 
     const blinkable = s.sleep < 0.5;
+    const nowAct: Act | null = act;
+    const hissing = nowAct !== null && nowAct.kind === "hiss";
     return {
       mood,
       face: {
@@ -519,6 +711,7 @@ export function createBehavior() {
         earFlick: [flick[0], flick[1]],
         whiskerDroop: s.droop,
         whiskerTwitch: [whisker[0], whisker[1]],
+        slit: s.slit,
       },
       yawOffset: s.yawOffset,
       spin,
@@ -526,7 +719,7 @@ export function createBehavior() {
       leanY: s.leanY,
       recoil,
       squish,
-      roll,
+      roll: roll + s.tilt,
       purr: s.purr,
       shrink: s.shrink,
       blush: s.blush,
@@ -537,6 +730,15 @@ export function createBehavior() {
       hideCursor,
       petting: petLevel > 0.2,
       eating: eat.phase !== "none",
+      angry: s.angry,
+      fangs: s.fangs,
+      tongue: s.tongue,
+      bristle: s.bristle,
+      shake: hissing ? 1.6 : s.angry > 0.5 ? 0.4 : 0,
+      hearts: petLevel > 0.85,
+      marks: marks
+        .filter((m) => now >= m.t)
+        .map((m) => ({ kind: m.kind, x: m.x, y: m.y, age: now - m.t })),
     };
   }
 
