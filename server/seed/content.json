@@ -382,7 +382,8 @@
         "Hono",
         "SQLite"
       ],
-      "href": "https://github.com/RagingScout97/portfolio-design-02"
+      "href": "https://github.com/RagingScout97/portfolio-design-02",
+      "demo": "https://www.ragingscout97.in"
     },
     {
       "id": "bitesurvive",
@@ -398,7 +399,8 @@
         "GraphQL",
         "PostgreSQL"
       ],
-      "href": "https://bitesurvive.ragingscout97.in/"
+      "href": "https://github.com/RagingScout97/BITESURVIVE-Adaptive-Pixel-Snake-Survival-Game",
+      "demo": "https://bitesurvive.ragingscout97.in/"
     },
     {
       "id": "potato-horde",

@@ -155,7 +155,17 @@ export const projectsSchema = z
   .max(100);
 
 export const skillsSchema = z
-  .array(z.strictObject({ id, label: short, items: list() }))
+  .array(
+    z.strictObject({
+      id,
+      label: short,
+      items: list(),
+      details: z
+        .array(z.strictObject({ skill: short, level: short.optional(), note: text }))
+        .max(100)
+        .optional(),
+    }),
+  )
   .max(50);
 
 export const socialSchema = z

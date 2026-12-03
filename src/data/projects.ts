@@ -14,6 +14,7 @@ export const projects: Project[] = [
       "This portfolio: a living graph interface with an interactive cat, scroll-built sections, a mini game and an admin-editable content API.",
     tech: ["Next.js", "React", "TypeScript", "HTML5 Canvas", "Hono", "SQLite"],
     href: "https://github.com/RagingScout97/portfolio-design-02",
+    demo: "https://www.ragingscout97.in",
   },
   {
     id: "bitesurvive",
@@ -23,7 +24,8 @@ export const projects: Project[] = [
     statement:
       "Grid-based pixel snake survival game: manage energy and hunger, navigate procedurally generated levels, avoid predator snakes. Optional leaderboard backend.",
     tech: ["JavaScript", "HTML5 Canvas", "Java", "Spring Boot", "GraphQL", "PostgreSQL"],
-    href: "https://bitesurvive.ragingscout97.in/",
+    href: "https://github.com/RagingScout97/BITESURVIVE-Adaptive-Pixel-Snake-Survival-Game",
+    demo: "https://bitesurvive.ragingscout97.in/",
   },
   {
     id: "potato-horde",

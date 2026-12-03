@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-type Group = { id: string; label: string; items: string[] };
+import type { SkillDetail } from "@/types/skills";
+
+type Group = { id: string; label: string; items: string[]; details?: SkillDetail[] };
 type Build = { name: string; tech: string[] };
 
 type Props = { root: string; groups: Group[]; projects: Build[] };
@@ -43,6 +45,13 @@ export function SkillTree({ root, groups, projects }: Props) {
     }
     return { builds, pairs };
   }, [projects]);
+
+  // Owner-written notes per skill (admin → Skills → Details).
+  const notes = useMemo(() => {
+    const m = new Map<string, SkillDetail>();
+    groups.forEach((g) => g.details?.forEach((d) => d.skill.trim() && m.set(key(d.skill), d)));
+    return m;
+  }, [groups]);
 
   const groupOf = useMemo(() => {
     const m = new Map<string, number>();
@@ -121,7 +130,7 @@ export function SkillTree({ root, groups, projects }: Props) {
     if (!active) return null;
     const label = groups.flatMap((g) => g.items).find((i) => key(i) === active) ?? active;
     const used = usage.builds.get(active) ?? [];
-    return { label, used };
+    return { label, used, note: notes.get(active) };
   })();
 
   let leafIndex = 0;
@@ -152,7 +161,7 @@ export function SkillTree({ root, groups, projects }: Props) {
         {root}
       </span>
 
-      <ul className="skilltree__branches" aria-label={`${root} skill tree`}>
+      <ul className="skilltree__branches" aria-label="Skill tree">
         {groups.map((group, gi) => (
           <li
             key={group.id}
@@ -211,23 +220,26 @@ export function SkillTree({ root, groups, projects }: Props) {
         ))}
       </ul>
 
-      <p id="skilltree-detail" className="skilltree__detail" aria-live="polite">
+      <div id="skilltree-detail" className="skilltree__detail" aria-live="polite">
         {detail ? (
           <>
-            <span className="skilltree__detail-name">{detail.label}</span>
+            <p className="skilltree__detail-head">
+              <span className="skilltree__detail-name">{detail.label}</span>
+              {detail.note?.level ? <span className="skilltree__detail-level">{detail.note.level}</span> : null}
+            </p>
+            {detail.note?.note ? <p className="skilltree__detail-note">{detail.note.note}</p> : null}
             {detail.used.length > 0 ? (
-              <>
-                {" "}
-                → {detail.used.join(" · ")}
-              </>
-            ) : (
-              <> → not in a listed build yet</>
+              <p className="skilltree__detail-used">
+                <span className="skilltree__detail-key">BUILDS</span> {detail.used.join(" · ")}
+              </p>
+            ) : detail.note ? null : (
+              <p className="skilltree__detail-used">Not in a listed build yet.</p>
             )}
           </>
         ) : (
-          <span className="skilltree__detail-hint">Hover or tap a skill to trace where it was used.</span>
+          <p className="skilltree__detail-hint">Hover or tap a skill to see where and how it was used.</p>
         )}
-      </p>
+      </div>
     </div>
   );
 }
