@@ -24,13 +24,13 @@ export const navigation: NavItem[] = [
     href: "#playground",
     available: true,
   },
-  { code: "04", id: "builds", label: "BUILDS", href: "#builds", available: false },
+  { code: "04", id: "builds", label: "BUILDS", href: "#builds", available: true },
   {
     code: "05",
     id: "arsenal",
     label: "ARSENAL",
     href: "#arsenal",
-    available: false,
+    available: true,
   },
   { code: "06", id: "uplink", label: "UPLINK", href: "#uplink", available: true },
 ];

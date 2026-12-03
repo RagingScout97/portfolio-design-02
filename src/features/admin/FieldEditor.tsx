@@ -85,6 +85,7 @@ function EnumField({ schema, value, onChange, path, label, optional, errors }: F
     <div className="adm-field">
       <FieldLabel htmlFor={id} label={label} optional={optional} />
       <select id={id} className="adm-input" value={String(value ?? "")} onChange={(e) => onChange(e.target.value)}>
+        {optional && <option value="">—</option>}
         {(schema.enum ?? []).map((option) => (
           <option key={String(option)} value={String(option)}>
             {String(option)}

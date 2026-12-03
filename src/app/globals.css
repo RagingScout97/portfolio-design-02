@@ -1896,6 +1896,199 @@ main > section[id] {
   }
 }
 
+/* ─── Shared section head (04 BUILDS, 05 ARSENAL) ──────────── */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
+}
+
+.section-head__code {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--foreground-dim);
+  user-select: none;
+}
+
+.section-head__title {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(2.25rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  color: var(--foreground);
+}
+
+.section-head__lede {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+  color: var(--foreground-muted);
+}
+
+/* ─── 04 / BUILDS ──────────────────────────────────────────── */
+.builds-section,
+.arsenal-section {
+  padding-block: clamp(4rem, 12vh, 8rem);
+}
+
+.builds-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.build {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 9rem;
+  gap: 1rem clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1.25rem, 3vh, 2rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.build__index,
+.build__tech,
+.build__meta,
+.arsenal-group__label {
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.build__index {
+  padding-top: 0.6em;
+  color: var(--foreground-dim);
+}
+
+.build__name {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1.5rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+  transition: color var(--duration-med) var(--ease-system);
+}
+
+.build:hover .build__name {
+  color: var(--signal);
+}
+
+.build__statement {
+  max-width: 62ch;
+  margin: 0.75rem 0 0;
+  color: var(--foreground-muted);
+  line-height: 1.6;
+}
+
+.build__tech {
+  margin: 0.9rem 0 0;
+  color: var(--foreground-muted);
+}
+
+.build__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.6em;
+  color: var(--foreground-muted);
+}
+
+.build__link {
+  color: var(--signal);
+  text-decoration: none;
+}
+
+.build__link span[aria-hidden] {
+  display: inline-block;
+  transition: transform var(--duration-med) var(--ease-system);
+}
+
+.build__link:hover span[aria-hidden],
+.build__link:focus-visible span[aria-hidden] {
+  transform: translate(0.2em, -0.2em);
+}
+
+/* ─── 05 / ARSENAL ─────────────────────────────────────────── */
+.arsenal-groups {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.arsenal-group {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr);
+  gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1.25rem, 3vh, 2rem) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.arsenal-group__label {
+  padding-top: 0.6em;
+  color: var(--foreground-muted);
+  text-transform: uppercase;
+}
+
+.arsenal-group__items {
+  margin: 0;
+}
+
+.arsenal-group__items ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+  font-size: clamp(1.25rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+.arsenal-group__items li:not(:last-child)::after {
+  content: "/";
+  margin-inline: 0.45em;
+  color: var(--foreground-dim);
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  .build {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .build__meta {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding-top: 0;
+  }
+
+  .arsenal-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build__name,
+  .build__link span[aria-hidden] {
+    transition: none;
+  }
+}
+
 /* ─── 06 / UPLINK ──────────────────────────────────────────── */
 .uplink-section {
   min-height: 100dvh;
