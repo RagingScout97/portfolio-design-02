@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { AimTrainer } from "@/features/games/aim/AimTrainer";
+import { Starfall } from "@/features/games/starfall/Starfall";
 import { UntangleGame } from "@/features/games/UntangleGame";
 
 /**
@@ -22,9 +24,8 @@ export type ArcadeTile = {
 
 export const arcade: ArcadeTile[] = [
   { id: "untangle", size: "4x4", title: "Untangle", game: <UntangleGame /> },
-  { id: "slot-02", size: "2x2" },
-  { id: "slot-03", size: "2x1" },
-  { id: "slot-04", size: "2x1" },
+  { id: "aim", size: "2x2", title: "Aim Trainer", game: <AimTrainer /> },
+  { id: "starfall", size: "2x2", title: "Starfall", game: <Starfall /> },
   { id: "slot-05", size: "2x1" },
   { id: "slot-06", size: "1x1" },
   { id: "slot-07", size: "1x1" },
