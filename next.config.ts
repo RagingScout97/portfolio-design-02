@@ -22,6 +22,8 @@ const csp = [
   "font-src 'self'",
   // api.github.com + raw.githubusercontent.com: the admin's "Import from GitHub" (repo list + portfolio.json, read-only).
   `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ""} https://api.github.com https://raw.githubusercontent.com`,
+  // 03 / PLAY embeds the owner's live games (src/features/games/registry.tsx) after "Play here".
+  "frame-src https://spikeline.ragingscout97.in https://bitesurvive.ragingscout97.in",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

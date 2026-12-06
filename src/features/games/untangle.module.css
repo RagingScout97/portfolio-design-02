@@ -1,28 +1,47 @@
+/* Same tile language as Starfall / Aim Trainer: full-bleed canvas, thin HUD overlays. */
 .root {
-  --chrome: 17.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  position: relative;
+  display: block;
   width: 100%;
+  min-height: 21rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #050506;
   color: var(--foreground);
+  font-family: var(--font-system), ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.hud {
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Top HUD: title + level ticks left, live stats right. Click-through. */
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  font-family: var(--font-system), monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--foreground-muted);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  pointer-events: none;
 }
 
 .head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.25rem;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .title {
@@ -30,25 +49,25 @@
   font-family: var(--font-display), sans-serif;
   font-size: 1rem;
   letter-spacing: 0.02em;
+  line-height: 1;
   text-transform: none;
-  color: var(--foreground);
 }
 
 .ticks {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tick {
-  position: relative;
-  width: 22px;
-  height: 6px;
+  width: 12px;
+  height: 4px;
   border: 1px solid var(--foreground-dim);
-  transition: border-color 160ms var(--ease-system, ease), background-color 160ms var(--ease-system, ease);
+  transition:
+    border-color 160ms var(--ease-system, ease),
+    background-color 160ms var(--ease-system, ease);
 }
 
 .tickDone {
@@ -60,232 +79,166 @@
   border-color: var(--foreground);
 }
 
-.tickNow::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  width: 1px;
-  height: 4px;
-  background: var(--foreground);
-}
-
-.lvl {
-  color: var(--foreground-dim);
-}
-
 .stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.cell {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.35rem 0.75rem 0.4rem 0;
-}
-
-.cell + .cell {
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--line);
-}
-
-.cell dt {
-  font-size: 0.58rem;
-  color: var(--foreground-dim);
-}
-
-.cell dd {
+  gap: 0.7rem;
   margin: 0;
-}
-
-.cell b {
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--foreground);
   font-variant-numeric: tabular-nums;
 }
 
-.cell b.dimVal {
-  font-size: 0.85rem;
-  color: var(--foreground-muted);
+.stats > div {
+  display: flex;
+  gap: 0.3em;
+  align-items: baseline;
 }
 
-.bad b {
+.stats dt {
+  color: var(--foreground-dim);
+}
+
+.stats dd {
+  margin: 0;
+}
+
+.stats b {
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.bad b,
+.bad dt {
   color: var(--error);
 }
 
-.ok b {
+.ok b,
+.ok dt {
   color: var(--signal);
 }
 
-@media (max-width: 480px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cell:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .cell:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-}
-
-.stage {
-  position: relative;
-  width: 100%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.canvas {
-  display: block;
-  width: 100%;
-  height: clamp(220px, calc(100dvh - var(--chrome)), 520px);
-  touch-action: none;
-  cursor: crosshair;
-}
-
-@media (max-width: 640px) {
-  .root {
-    --chrome: 25rem;
-  }
-}
-
-.card {
+/* Bottom bar: best on the left, small chip buttons on the right. */
+.bottom {
   position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 2.4rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+  pointer-events: none;
+}
+
+.bottom > :first-child {
+  margin-right: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 26px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, #050506 80%, transparent);
+  color: var(--foreground-muted);
+  font: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--foreground-muted);
+  color: var(--foreground);
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dim {
+  margin: 0;
+  color: var(--foreground-dim);
+}
+
+/* Solved panel — mirrors Starfall's game-over panel. */
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  background: linear-gradient(to top, #050506 30%, color-mix(in srgb, #050506 35%, transparent));
+  animation: panelIn 280ms var(--ease-system, ease) 650ms both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panelHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem 1rem;
-  max-width: 34rem;
-  margin-inline: auto;
-  padding: 0.7rem 0.9rem;
+  gap: 0.4rem 0.75rem;
+}
+
+.badge {
+  padding: 0.15rem 0.4rem;
   border: 1px solid var(--signal);
-  background: var(--background);
-  font-family: var(--font-system), monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  animation: cardIn 320ms var(--ease-system, ease) 700ms both;
-}
-
-.cardText {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0;
-  margin: 0;
-  color: var(--foreground);
-}
-
-.cardText > * + *::before {
-  content: "\00b7";
-  margin: 0 0.6em;
-  color: var(--foreground-dim);
-}
-
-.cardOk {
-  font-weight: 500;
   color: var(--signal);
+  font-size: 0.6rem;
 }
 
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    animation: none;
-  }
-
-  .tick {
-    transition: none;
-  }
+.big {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .btn {
-  min-height: 44px;
-  padding: 0.55rem 0.95rem;
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--foreground);
-  font-family: var(--font-system), monospace;
-  font-size: 0.7rem;
+  font: inherit;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
-.btn:hover:not(:disabled) {
+.btn:hover {
   border-color: var(--foreground-muted);
 }
 
-.btn:focus-visible {
-  outline: 1px solid var(--signal);
-  outline-offset: 2px;
-}
-
-.btn:disabled {
-  color: var(--foreground-dim);
-  cursor: default;
-}
-
-.btnPrimary {
+.primary {
   border-color: var(--signal);
   color: var(--signal);
 }
 
-.penalty {
-  color: var(--foreground-muted);
-}
-
-.hintText {
-  margin-left: auto;
-  font-family: var(--font-system), monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
-  color: var(--foreground-dim);
-}
-
-@media (max-width: 640px) {
-  .actions .btn {
-    flex: 1 1 0;
-    padding-inline: 0.5rem;
-  }
-
-  .hintText {
-    display: none;
-  }
-
-  .ticks {
-    flex-wrap: wrap;
-  }
+.btn:focus-visible,
+.chip:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
 }
 
 .sr {
@@ -298,4 +251,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .tick {
+    transition: none;
+  }
 }

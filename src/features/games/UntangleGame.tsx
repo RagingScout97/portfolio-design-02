@@ -6,7 +6,10 @@ import styles from "./untangle.module.css";
 const LEVELS = 6;
 const START_NODES = 6;
 const MAX_NODES = 16;
-const PAD = 38;
+/** Board insets (px): sides, and top/bottom clear of the overlaid HUD and button bar. */
+const PX = 18;
+const PT = 46;
+const PB = 50;
 const BASE_R = 5;
 const INTRO_MS = 600;
 const HINT_MS = 420;
@@ -296,27 +299,10 @@ function buildBackdrop(pal: Palette, w: number, h: number, dpr: number): HTMLCan
   for (let gx = GRID / 2; gx < w; gx += GRID) {
     for (let gy = GRID / 2; gy < h; gy += GRID) x.fillRect(gx - 0.5, gy - 0.5, 1, 1);
   }
-  // Registration marks: circle + crosshair in each corner.
-  x.globalAlpha = 0.4;
-  x.strokeStyle = pal.muted;
-  x.lineWidth = 1;
-  const inset = 16;
-  for (const [cx, cy] of [
-    [inset, inset],
-    [w - inset, inset],
-    [inset, h - inset],
-    [w - inset, h - inset],
-  ]) {
-    x.beginPath();
-    x.arc(cx, cy, 3.5, 0, Math.PI * 2);
-    x.moveTo(cx - 9, cy);
-    x.lineTo(cx + 9, cy);
-    x.moveTo(cx, cy - 9);
-    x.lineTo(cx, cy + 9);
-    x.stroke();
-  }
   // Edge ticks along the top and left borders.
   x.globalAlpha = 0.22;
+  x.strokeStyle = pal.muted;
+  x.lineWidth = 1;
   x.beginPath();
   for (let tx = GRID * 2; tx < w - GRID; tx += GRID * 4) {
     x.moveTo(tx + 0.5, 0);
@@ -606,8 +592,8 @@ export function UntangleGame({ className }: { className?: string }) {
       for (let i = 0; i < n; i++) {
         const t = introT >= 1 ? 1 : easeOut(clamp01((introT - (i / n) * 0.35) / 0.65));
         nodeT[i] = t;
-        const bx = PAD + pos[i * 2] * (w - PAD * 2);
-        const by = PAD + pos[i * 2 + 1] * (h - PAD * 2);
+        const bx = PX + pos[i * 2] * (w - PX * 2);
+        const by = PT + pos[i * 2 + 1] * (h - PT - PB);
         s.dx[i] = cx + (bx - cx) * t;
         s.dy[i] = cy + (by - cy) * t;
       }
@@ -664,8 +650,8 @@ export function UntangleGame({ className }: { className?: string }) {
         ctx.strokeStyle = pal.error;
         ctx.lineWidth = 1.25;
         for (const [mx, my] of s.marks.values()) {
-          const x = PAD + mx * (w - PAD * 2);
-          const y = PAD + my * (h - PAD * 2);
+          const x = PX + mx * (w - PX * 2);
+          const y = PT + my * (h - PT - PB);
           ctx.globalAlpha = 0.95;
           ctx.beginPath();
           ctx.moveTo(x - 4, y - 4);
@@ -678,8 +664,8 @@ export function UntangleGame({ className }: { className?: string }) {
         }
         for (const p of s.pops) {
           const t = (now - p.t) / POP_MS;
-          const x = PAD + p.x * (w - PAD * 2);
-          const y = PAD + p.y * (h - PAD * 2);
+          const x = PX + p.x * (w - PX * 2);
+          const y = PT + p.y * (h - PT - PB);
           ring(x, y, 4 + easeOut(t) * 14, pal.signal, 1 - t, 1.25);
         }
       }
@@ -750,12 +736,6 @@ export function UntangleGame({ className }: { className?: string }) {
         ctx.fillText(label, lx, ly + 0.5);
       }
 
-      // Board caption.
-      ctx.globalAlpha = 0.7;
-      ctx.font = `9px ${pal.font}`;
-      ctx.fillStyle = pal.dim;
-      ctx.textAlign = "left";
-      ctx.fillText(`LV ${pad2(curLevel)}  N ${pad2(n)}  E ${pad2(edges.length)}`, 32, h - 16);
       ctx.globalAlpha = 1;
     };
     raf = requestAnimationFrame(frame);
@@ -764,8 +744,8 @@ export function UntangleGame({ className }: { className?: string }) {
       const rect = canvas.getBoundingClientRect();
       return [e.clientX - rect.left, e.clientY - rect.top] as const;
     };
-    const nx = (i: number) => PAD + s.pos[i * 2] * (s.w - PAD * 2);
-    const ny = (i: number) => PAD + s.pos[i * 2 + 1] * (s.h - PAD * 2);
+    const nx = (i: number) => PX + s.pos[i * 2] * (s.w - PX * 2);
+    const ny = (i: number) => PT + s.pos[i * 2 + 1] * (s.h - PT - PB);
     const pick = (mx: number, my: number) => {
       let best = -1;
       let bd = s.hit;
@@ -799,8 +779,8 @@ export function UntangleGame({ className }: { className?: string }) {
     const move = (e: PointerEvent) => {
       const [mx, my] = local(e);
       if (s.drag >= 0) {
-        const px = (mx + s.offX - PAD) / (s.w - PAD * 2);
-        const py = (my + s.offY - PAD) / (s.h - PAD * 2);
+        const px = (mx + s.offX - PX) / (s.w - PX * 2);
+        const py = (my + s.offY - PT) / (s.h - PT - PB);
         s.pos[s.drag * 2] = Math.min(1, Math.max(0, px));
         s.pos[s.drag * 2 + 1] = Math.min(1, Math.max(0, py));
         s.moved = true;
@@ -871,23 +851,22 @@ export function UntangleGame({ className }: { className?: string }) {
 
   return (
     <section className={`${styles.root} ${className ?? ""}`} aria-label="Untangle puzzle">
-      <div className={styles.hud}>
+      <canvas
+        ref={canvasRef}
+        className={styles.canvas}
+        role="img"
+        aria-label={`Untangle board, level ${level} of ${LEVELS}. Goal: drag the nodes until none of the connecting lines cross.`}
+      />
+
+      <header className={styles.top}>
         <div className={styles.head}>
           <h3 className={styles.title}>Untangle</h3>
           <ol className={styles.ticks} aria-label="Level progress">
             {Array.from({ length: LEVELS }, (_, i) => {
               const lv = i + 1;
-              const cls = [
-                styles.tick,
-                lv === level ? styles.tickNow : "",
-                bests[lv] ? styles.tickDone : "",
-              ].join(" ");
+              const cls = [styles.tick, lv === level ? styles.tickNow : "", bests[lv] ? styles.tickDone : ""].join(" ");
               return (
-                <li
-                  key={lv}
-                  className={cls}
-                  aria-current={lv === level ? "step" : undefined}
-                >
+                <li key={lv} className={cls} aria-current={lv === level ? "step" : undefined}>
                   <span className={styles.sr}>
                     Level {lv}
                     {bests[lv] ? ", completed" : ""}
@@ -896,85 +875,69 @@ export function UntangleGame({ className }: { className?: string }) {
               );
             })}
           </ol>
-          <span className={styles.lvl}>
-            LV {pad2(level)}/{pad2(LEVELS)}
-          </span>
         </div>
         <dl className={styles.stats}>
-          <div className={`${styles.cell} ${solved ? styles.ok : crossings > 0 ? styles.bad : ""}`}>
-            <dt>Crossings</dt>
+          <div className={solved ? styles.ok : crossings > 0 ? styles.bad : ""}>
+            <dt>
+              <span aria-hidden>✕</span>
+              <span className={styles.sr}>Crossings</span>
+            </dt>
             <dd>
               <b ref={crossRef}>00</b>
             </dd>
           </div>
-          <div className={styles.cell}>
-            <dt>Moves</dt>
+          <div>
+            <dt>Mv</dt>
             <dd>
               <b>{pad2(moves)}</b>
             </dd>
           </div>
-          <div className={styles.cell}>
-            <dt>Time</dt>
+          <div>
+            <dt className={styles.sr}>Time</dt>
             <dd>
               <b ref={timeRef}>00:00</b>
             </dd>
           </div>
-          <div className={styles.cell}>
-            <dt>Best</dt>
-            <dd>
-              <b className={styles.dimVal}>
-                {best ? `${fmt(best.ms)} / ${pad2(best.moves)}` : "--:-- / --"}
-              </b>
-            </dd>
-          </div>
         </dl>
-      </div>
-      <div className={styles.stage}>
-        <canvas
-          ref={canvasRef}
-          className={styles.canvas}
-          role="img"
-          aria-label={`Untangle board, level ${level} of ${LEVELS}. Goal: drag the nodes until none of the connecting lines cross.`}
-        />
-        {solved && result && (
-          <div className={styles.card} role="group" aria-label="Level result">
-            <p className={styles.cardText}>
-              <b className={styles.cardOk}>Solved</b>
-              <span>{result.moves} moves</span>
-              <span>{fmt(result.ms)}</span>
-              <span>
-                best {fmt(result.bestMs)}
-                {result.isNew ? " / new" : ""}
-              </span>
-            </p>
-            <button
-              ref={nextRef}
-              type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
-              onClick={goNext}
-            >
-              {atMax ? "Restart" : "Next level"}
+      </header>
+
+      <footer className={styles.bottom}>
+        <span className={styles.dim}>
+          LV {pad2(level)} · Best {best ? `${fmt(best.ms)}` : "--:--"}
+        </span>
+        <button type="button" className={styles.chip} onClick={() => api.current.hint()} disabled={solved}>
+          Hint <span className={styles.dim}>+{HINT_PENALTY}</span>
+        </button>
+        <button type="button" className={styles.chip} onClick={() => api.current.start(level, false)}>
+          Shuffle
+        </button>
+      </footer>
+
+      {solved && result && (
+        <div className={styles.panel} role="dialog" aria-label="Level solved">
+          <header className={styles.panelHead}>
+            <h3 className={styles.title}>Solved</h3>
+            {result.isNew ? (
+              <span className={styles.badge}>New best</span>
+            ) : (
+              <span className={styles.dim}>Best {fmt(result.bestMs)}</span>
+            )}
+          </header>
+          <p className={styles.big}>{fmt(result.ms)}</p>
+          <p className={styles.dim}>
+            Level {pad2(level)}/{pad2(LEVELS)} · {result.moves} moves
+          </p>
+          <div className={styles.actions}>
+            <button ref={nextRef} type="button" className={`${styles.btn} ${styles.primary}`} onClick={goNext}>
+              {atMax ? "Play again" : "Next level"}
+            </button>
+            <button type="button" className={styles.btn} onClick={() => api.current.start(level, true)}>
+              Replay
             </button>
           </div>
-        )}
-      </div>
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className={styles.btn}
-          onClick={() => api.current.hint()}
-          disabled={solved}
-        >
-          Hint <span className={styles.penalty}>+{HINT_PENALTY}</span>
-        </button>
-        <button type="button" className={styles.btn} onClick={() => api.current.start(level, false)}>
-          Reshuffle
-        </button>
-        <button type="button" className={styles.btn} onClick={goNext} disabled={!solved}>
-          {atMax ? "Restart" : "Next"}
-        </button>
-        <span className={styles.hintText}>Drag nodes until no lines cross</span>
-      </div>
+        </div>
+      )}
+
       <div className={styles.sr} role="status" aria-live="polite">
         {announce}
       </div>

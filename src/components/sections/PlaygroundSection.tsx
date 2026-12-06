@@ -18,7 +18,7 @@ export function PlaygroundSection() {
         </p>
         <h2 className="playground-title" data-glitch-hover>PLAY</h2>
         <p className="playground-lede">
-          {ready} game{ready === 1 ? "" : "s"} loaded, more slots warming up. Everything plays right here.
+          {ready} game{ready === 1 ? "" : "s"} loaded. Everything plays right here.
         </p>
       </header>
 
