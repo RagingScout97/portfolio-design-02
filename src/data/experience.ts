@@ -9,7 +9,7 @@ export const experienceContent: ExperienceContent = {
   code: "02",
   title: "EXPERIENCE",
   subtitle: "EXECUTION HISTORY",
-  totalExperienceLabel: "PRO EXPERIENCE / 2.5+ YEARS",
+  totalExperienceLabel: "PRO EXPERIENCE / 3 YEARS",
   lede: "Amdocs progression — associate, developer, then concurrent Software Engineer and AI Platform Engineer.",
   organization: "AMDOCS",
   organizationLegalName: "Amdocs",

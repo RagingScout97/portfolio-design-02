@@ -10,6 +10,9 @@ import { getContent } from "@/lib/content";
  */
 export async function ExperienceSection() {
   const { experience: experienceContent } = await getContent();
+  // Labels render uppercase, so a legal name differing only in case would just repeat.
+  const showLegalName =
+    experienceContent.organizationLegalName.toUpperCase() !== experienceContent.organization.toUpperCase();
   return (
     <section
       id="experience"
@@ -43,9 +46,11 @@ export async function ExperienceSection() {
           <p className="type-heading mt-3 text-foreground">
             {experienceContent.organization}
           </p>
-          <SystemLabel tone="muted" className="mt-2 block">
-            {experienceContent.organizationLegalName}
-          </SystemLabel>
+          {showLegalName ? (
+            <SystemLabel tone="muted" className="mt-2 block">
+              {experienceContent.organizationLegalName}
+            </SystemLabel>
+          ) : null}
           <p className="type-body-small mt-4 text-foreground-muted max-w-sm">
             {experienceContent.lede}
           </p>

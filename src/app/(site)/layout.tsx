@@ -23,10 +23,17 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const title = "RAGINGSCOUT97 // System Interface";
+const description =
+  "Software Engineer / AI Platform Engineer — experimental system interface portfolio.";
+
+// Share image: opengraph-image.png next to this file.
 export const metadata: Metadata = {
-  title: "RAGINGSCOUT97 // System Interface",
-  description:
-    "Software Engineer / AI Platform Engineer — experimental system interface portfolio.",
+  metadataBase: new URL("https://www.ragingscout97.in"),
+  title,
+  description,
+  openGraph: { title, description, url: "/", siteName: "RAGINGSCOUT97", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

@@ -8,7 +8,7 @@
       "SOFTWARE ENGINEER",
       "AI PLATFORM ENGINEER"
     ],
-    "totalExperience": "2.5+ years",
+    "totalExperience": "3 years",
     "primaryBackground": "Java",
     "statement": [
       "I BUILD SYSTEMS",
@@ -140,7 +140,7 @@
     "code": "02",
     "title": "EXPERIENCE",
     "subtitle": "EXECUTION HISTORY",
-    "totalExperienceLabel": "PRO EXPERIENCE / 2.5+ YEARS",
+    "totalExperienceLabel": "PRO EXPERIENCE / 3 YEARS",
     "lede": "Amdocs progression — associate, developer, then concurrent Software Engineer and AI Platform Engineer.",
     "organization": "AMDOCS",
     "organizationLegalName": "Amdocs",
@@ -373,7 +373,7 @@
       "index": "P01",
       "name": "RAGINGSCOUT97 // System Interface",
       "year": "2026",
-      "statement": "This portfolio: a living graph interface with an interactive cat, scroll-built sections, a mini game and an admin-editable content API.",
+      "statement": "This portfolio: a living graph interface with an interactive cat, scroll-built sections, playable mini games and an admin-editable content API.",
       "tech": [
         "Next.js",
         "React",
@@ -386,8 +386,22 @@
       "demo": "https://www.ragingscout97.in"
     },
     {
-      "id": "bitesurvive",
+      "id": "spikeline",
       "index": "P02",
+      "name": "SPIKELINE",
+      "year": "2026",
+      "statement": "Browser-based 5v5 tactical shooter: attack or defend two bomb sites with bot teammates, plant or defuse the spike, first to 7 rounds.",
+      "tech": [
+        "TypeScript",
+        "Three.js",
+        "Vite"
+      ],
+      "href": "https://github.com/RagingScout97/SPIKELINE",
+      "demo": "https://spikeline.ragingscout97.in/"
+    },
+    {
+      "id": "bitesurvive",
+      "index": "P03",
       "name": "BiteSurvive",
       "year": "2025",
       "statement": "Grid-based pixel snake survival game: manage energy and hunger, navigate procedurally generated levels, avoid predator snakes. Optional leaderboard backend.",
@@ -404,7 +418,7 @@
     },
     {
       "id": "potato-horde",
-      "index": "P03",
+      "index": "P04",
       "name": "Potato Horde",
       "year": "2026",
       "statement": "Single-player Zombie.io-style survivors game with drafts, bosses and a debug overlay mode.",
@@ -417,7 +431,7 @@
     },
     {
       "id": "md2docx",
-      "index": "P04",
+      "index": "P05",
       "name": "md2docx",
       "year": "2026",
       "statement": "Converts Markdown to Word documents from the command line or scripts — single files or whole folders — built for AI-generated Markdown and agent automation.",
@@ -429,7 +443,7 @@
     },
     {
       "id": "pdf-ocr-converter",
-      "index": "P05",
+      "index": "P06",
       "name": "PDF OCR Converter",
       "year": "2025",
       "statement": "Turns scanned, image-based PDFs into searchable Markdown using optical character recognition.",
@@ -441,7 +455,7 @@
     },
     {
       "id": "portfolio-backend",
-      "index": "P06",
+      "index": "P07",
       "name": "Portfolio Backend API",
       "year": "2025",
       "statement": "REST API for managing portfolio content: CRUD endpoints, JWT-secured admin routes, PostgreSQL persistence, environment-based configuration.",
@@ -456,7 +470,7 @@
     },
     {
       "id": "3d-game",
-      "index": "P07",
+      "index": "P08",
       "name": "3D FPS Movement",
       "year": "2026",
       "statement": "Browser 3D game prototype: smooth WASD movement, pointer-lock mouse look, first/third-person cameras, jump physics and a HUD.",
@@ -468,7 +482,7 @@
     },
     {
       "id": "fc-elite",
-      "index": "P08",
+      "index": "P09",
       "name": "FC Elite",
       "year": "2025",
       "statement": "Dark-themed football club website with team, academy and contact sections.",
@@ -548,6 +562,11 @@
       "id": "linkedin",
       "label": "LinkedIn",
       "href": "https://www.linkedin.com/in/prakhar-singh-rajput-ragingscout97/"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "href": "https://github.com/RagingScout97"
     }
   ]
 }

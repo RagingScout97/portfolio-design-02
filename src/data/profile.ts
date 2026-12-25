@@ -7,7 +7,7 @@ export const profile: Profile = {
   name: "PRAKHAR SINGH RAJPUT",
   location: "Pune, India",
   roles: ["SOFTWARE ENGINEER", "AI PLATFORM ENGINEER"],
-  totalExperience: "2.5+ years",
+  totalExperience: "3 years",
   primaryBackground: "Java",
   statement: ["I BUILD SYSTEMS", "THAT THINK, CONNECT", "& SCALE."],
   actions: {

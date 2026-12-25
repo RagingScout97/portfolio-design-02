@@ -7,8 +7,9 @@
   --surface-raised: #0d0e10;
 
   --foreground: #e8e8e3;
-  --foreground-muted: #8a8a84;
-  --foreground-dim: #4a4a46;
+  --foreground-muted: #a3a39c;
+  --foreground-dim: #7a7a74; /* AA on --background */
+  --numeral: #4a4a46; /* big decorative section numbers only, never text */
 
   --signal: #5ec8c5;
   --signal-dim: #1a4a48;
@@ -57,7 +58,45 @@ html {
   height: 100%;
   background: var(--background);
   color: var(--foreground);
+  color-scheme: dark;
   scroll-behavior: smooth;
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────── */
+/* Chromium/Safari: slim signal line, no arrows. Setting scrollbar-color there
+   would switch these rules off, so the standard properties are Firefox-only. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--signal) 45%, var(--background));
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--signal);
+  border-width: 2px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--signal) 45%, var(--background)) transparent;
+  }
 }
 
 body {
@@ -778,7 +817,7 @@ body {
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.05em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
   user-select: none;
 }
 
@@ -1025,7 +1064,7 @@ body {
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.05em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
   user-select: none;
 }
 
@@ -1485,7 +1524,7 @@ main > section[id] {
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
 }
 
 .system-index__label {
@@ -1867,7 +1906,7 @@ main > section[id] {
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.05em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
   user-select: none;
 }
 
@@ -2371,7 +2410,7 @@ main > section[id] {
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.05em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
   user-select: none;
 }
 
@@ -2578,7 +2617,7 @@ html.cat-ate-cursor * {
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: -0.05em;
-  color: var(--foreground-dim);
+  color: var(--numeral);
   user-select: none;
 }
 

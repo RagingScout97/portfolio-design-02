@@ -81,9 +81,11 @@ export function ExecutionTrace({ content }: ExecutionTraceProps) {
             )}
           </div>
           <p className="execution-org__name">{content.organization}</p>
-          <SystemLabel tone="muted" className="mt-2 block">
-            {content.organizationLegalName}
-          </SystemLabel>
+          {content.organizationLegalName.toUpperCase() !== content.organization.toUpperCase() ? (
+            <SystemLabel tone="muted" className="mt-2 block">
+              {content.organizationLegalName}
+            </SystemLabel>
+          ) : null}
           {active?.periodLabel ? (
             <SystemLabel tone="dim" className="mt-3 block">
               {active.periodLabel}

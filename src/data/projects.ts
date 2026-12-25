@@ -11,14 +11,25 @@ export const projects: Project[] = [
     name: "RAGINGSCOUT97 // System Interface",
     year: "2026",
     statement:
-      "This portfolio: a living graph interface with an interactive cat, scroll-built sections, a mini game and an admin-editable content API.",
+      "This portfolio: a living graph interface with an interactive cat, scroll-built sections, playable mini games and an admin-editable content API.",
     tech: ["Next.js", "React", "TypeScript", "HTML5 Canvas", "Hono", "SQLite"],
     href: "https://github.com/RagingScout97/portfolio-design-02",
     demo: "https://www.ragingscout97.in",
   },
   {
-    id: "bitesurvive",
+    id: "spikeline",
     index: "P02",
+    name: "SPIKELINE",
+    year: "2026",
+    statement:
+      "Browser-based 5v5 tactical shooter: attack or defend two bomb sites with bot teammates, plant or defuse the spike, first to 7 rounds.",
+    tech: ["TypeScript", "Three.js", "Vite"],
+    href: "https://github.com/RagingScout97/SPIKELINE",
+    demo: "https://spikeline.ragingscout97.in/",
+  },
+  {
+    id: "bitesurvive",
+    index: "P03",
     name: "BiteSurvive",
     year: "2025",
     statement:
@@ -29,7 +40,7 @@ export const projects: Project[] = [
   },
   {
     id: "potato-horde",
-    index: "P03",
+    index: "P04",
     name: "Potato Horde",
     year: "2026",
     statement: "Single-player Zombie.io-style survivors game with drafts, bosses and a debug overlay mode.",
@@ -38,7 +49,7 @@ export const projects: Project[] = [
   },
   {
     id: "md2docx",
-    index: "P04",
+    index: "P05",
     name: "md2docx",
     year: "2026",
     statement:
@@ -48,7 +59,7 @@ export const projects: Project[] = [
   },
   {
     id: "pdf-ocr-converter",
-    index: "P05",
+    index: "P06",
     name: "PDF OCR Converter",
     year: "2025",
     statement: "Turns scanned, image-based PDFs into searchable Markdown using optical character recognition.",
@@ -57,7 +68,7 @@ export const projects: Project[] = [
   },
   {
     id: "portfolio-backend",
-    index: "P06",
+    index: "P07",
     name: "Portfolio Backend API",
     year: "2025",
     statement:
@@ -67,7 +78,7 @@ export const projects: Project[] = [
   },
   {
     id: "3d-game",
-    index: "P07",
+    index: "P08",
     name: "3D FPS Movement",
     year: "2026",
     statement:
@@ -77,7 +88,7 @@ export const projects: Project[] = [
   },
   {
     id: "fc-elite",
-    index: "P08",
+    index: "P09",
     name: "FC Elite",
     year: "2025",
     statement: "Dark-themed football club website with team, academy and contact sections.",
